@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Kemik atlası</title>
+<meta name="claude:search" content="Döndürülebilir 3D kemik modelleri (os coxae, femur, tibia, fibula, talus, calcaneus, ayak kemikleri, scapula, humerus, clavicula, radius, ulna, sternum, sacrum, atlas ve axis, boyun, göğüs ve bel omurları, kaburgalar, el kemikleri) ve eklem modelleri (kalça eklemi: bağlar, kapsül, keseler, kaslar) üzerinde Modül 1 notundaki Latince anatomi terimleri. Öğren, burası neresi (şıklı veya yazarak) ve kemikte işaretle sınavları (aralıklı tekrarla), bir de noktaları doğrulama ekranı var. Petrol yeşili zeminde fildişi kemik, çizgili etiketler, kırmızı bölgeler. Kemik atlası, osteoloji çalışma uygulaması, anatomi quiz.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap">
+<style>
+:root{color-scheme:light dark;--stage:light-dark(#0e5661,#08343c);--stage2:light-dark(#0a454e,#062830);--on:#f6f1e4;--bg:light-dark(#ffffff,#0b1a1d);--ink:light-dark(#14292d,#eaf1ef);--mut:light-dark(#4d666b,#9db4b6);--line:light-dark(#d5e0e1,#21393e);--soft:light-dark(#eaf2f2,#13292e);--pin:#ff5540;--pinink:light-dark(#b92a17,#ff8c7b);--ok:light-dark(#0c7350,#5fd0a5)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.45 "Alegreya Sans",Calibri,"Segoe UI",sans-serif;overflow:hidden;display:grid;grid-template-rows:auto minmax(0,1fr)}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--pin);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:var(--stage2);color:var(--on);display:flex;flex-wrap:wrap;align-items:center;gap:0 24px;padding:0 16px}
+h1{font-size:24px;font-weight:800;line-height:1;margin:0;padding:12px 0}
+nav{display:flex;flex:1 1 320px;max-width:520px}
+nav button{flex:1 1 auto;min-height:48px;padding:0 10px;color:inherit;opacity:.78;font-weight:500;border-bottom:4px solid transparent;border-top:4px solid transparent}
+nav button[aria-selected=true]{opacity:1;font-weight:800;border-bottom-color:var(--pin)}
+#kemik{min-height:40px;margin:6px 0;padding:0 10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--on) 35%,transparent);background:var(--stage);color:var(--on);font:inherit;font-size:16px;font-weight:700}
+@media(max-width:600px){h1{display:none}nav button{padding:0 4px}header{padding:0 8px}#kemik{width:100%;margin:8px 0 0}}
+main{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
+#stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--stage);overflow:hidden;color:var(--on)}
+#view{position:relative;overflow:hidden;grid-row:2}
+#stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+#stage canvas:active{cursor:grabbing}
+#wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px}#wait[hidden]{display:none}
+#lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#lines line{stroke:var(--on);stroke-opacity:.55}
+#labels button{position:absolute;max-width:190px;padding:3px 8px;border-radius:4px;background:color-mix(in srgb,var(--stage) 84%,transparent);color:var(--on);font-size:15px;line-height:1.15;font-style:italic;font-weight:500}
+#labels button:hover{background:var(--stage2)}
+#labels .l{text-align:right}#labels .r{text-align:left}
+#labels .sel{background:var(--pin);color:#2b0703;font-weight:700;font-size:17px;max-width:260px;text-align:left}
+#labels button.kr{display:flex;align-items:center;gap:5px;max-width:240px}#labels .kr img{flex:none;width:40px;height:40px;border-radius:5px;background:#fff;object-fit:contain}#labels .r.kr{flex-direction:row-reverse}#labels .sel img{display:none}
+/* seçilen terimin küçük kartları: sahnenin en boş köşesinde; dokununca büyür */
+#kose{position:absolute;display:flex;gap:6px;z-index:2}#kose[hidden],#buyuk[hidden]{display:none}
+#kose button{width:92px;padding:4px 4px 5px;border-radius:6px;background:var(--bg);color:var(--ink);font-size:13px;line-height:1.1;text-align:center;box-shadow:0 1px 6px #0005}
+#kose img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:4px;margin-bottom:3px}#kose i{font-weight:700}
+#buyuk{position:absolute;inset:0;z-index:3;display:grid;place-items:center;padding:10px;background:#0006}
+#buyuk>button{max-width:440px;width:100%;max-height:100%;overflow:auto;padding:12px;border-radius:8px;background:var(--bg);color:var(--ink);text-align:left}
+#buyuk .kart{margin:0;padding:0;background:none}#buyuk .ikili{max-width:none}#buyuk .kapat{display:block;margin-top:6px;font-size:14px;color:var(--mut);text-align:center}
+#lines,#labels,#kose{transition:opacity .15s}.moving #lines,.moving #labels,.moving #kose{opacity:0}
+#views{grid-row:3;display:flex;justify-content:center;background:var(--stage2)}
+#views button{min-height:46px;padding:0 13px;font-size:15px;font-weight:500;color:var(--on)}
+#views button:hover,#names:hover,#dots:hover{text-decoration:underline;text-underline-offset:4px}
+#kat{grid-row:4;display:flex;gap:6px;overflow-x:auto;padding:0 8px 8px;background:var(--stage2);scrollbar-width:none}#kat[hidden]{display:none}
+#kat button{flex:none;min-height:40px;padding:0 12px;border-radius:20px;border:1px solid color-mix(in srgb,var(--on) 38%,transparent);color:var(--on);font-size:15px;font-weight:500}
+#kat button:first-child{margin-left:auto}#kat button:last-child{margin-right:auto}
+#kat button[aria-pressed=true]{background:var(--on);color:#0a454e;font-weight:700}
+#names,#dots{position:absolute;top:0;right:0;min-height:44px;padding:0 14px;font-size:15px;color:var(--on);text-shadow:0 0 3px var(--stage2),0 0 3px var(--stage2),0 0 6px var(--stage2)}
+#dots{right:auto;left:0}
+#ask{grid-row:1;padding:12px 16px;background:var(--stage2);font-size:20px;font-weight:700;text-align:center;line-height:1.2}
+#ask:empty{display:none}#ask i{color:#ffb3a6}#ask.y{background:#7fe0b8;color:#06281d}#ask.n{background:var(--pin);color:#2b0703}
+#panel{overflow-y:auto;padding:18px 20px 24px;border-left:1px solid var(--line)}
+@media(max-width:820px){main{grid-template-columns:minmax(0,1fr);grid-template-rows:56% 44%}main.ekl{grid-template-rows:61% 39%}#panel{border-left:0;padding:14px 16px 24px}#views button{padding:0 9px}#labels button{max-width:118px;font-size:14px;padding:2px 5px}#labels .sel{max-width:210px;font-size:16px}#labels button.kr{max-width:122px;gap:4px}#labels .kr img{width:28px;height:28px}#kose button{width:70px;font-size:12px}#buyuk .kart p{font-size:14px;line-height:1.25}#buyuk .ikili{grid-template-columns:repeat(2,minmax(0,150px));justify-content:center}}
+</style>
+<header>
+  <h1>Kemik atlası</h1>
+  <select id="kemik" aria-label="Kemik ya da eklem seç"></select>
+  <nav role="tablist" aria-label="Bölümler">
+    <button role="tab" id="t-learn" data-m="learn">Öğren</button>
+    <button role="tab" id="t-name" data-m="name">Burası neresi?</button>
+    <button role="tab" id="t-find" data-m="find">İşaretle</button>
+    <button role="tab" id="t-check" data-m="check">Kontrol</button>
+  </nav>
+</header>
+<main>
+  <section id="stage" aria-label="3D kemik">
+    <div id="ask" aria-live="polite"></div>
+    <div id="view">
+    <div id="wait">Yükleniyor…</div>
+    <canvas id="cv" tabindex="0" aria-label="Döndürülebilir kemik. Ok tuşlarıyla çevirebilirsin."></canvas>
+    <svg id="lines" aria-hidden="true"></svg>
+    <div id="labels"></div>
+    <div id="kose" hidden></div>
+    <button id="dots" aria-pressed="true">Noktaları gizle</button>
+    <button id="names" aria-pressed="true">İsimleri gizle</button>
+    <div id="buyuk" hidden></div>
+    </div>
+    <div id="views"></div>
+    <div id="kat" role="group" aria-label="Görünen katmanlar" hidden></div>
+  </section>
+  <section id="panel" aria-live="polite"></section>
+</main>
+
+<style>
+#panel h2{font-size:29px;font-weight:800;line-height:1.08;margin:0 0 2px;text-wrap:balance}
+#panel h3{font-size:15px;font-weight:700;color:var(--mut);margin:18px 0 4px}
+#panel p{margin:8px 0}.mut{color:var(--mut)}.small{font-size:15px}
+.tr{color:var(--pinink);font-weight:700;font-size:18px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+.b{min-height:46px;padding:0 16px;border-radius:6px;background:var(--soft);font-weight:700}
+.b:hover{background:var(--line)}.b.main{background:var(--stage);color:var(--on)}.b.main:hover{background:var(--stage2)}
+.b[aria-pressed=true]{box-shadow:inset 0 0 0 2px var(--ink)}
+.list{display:grid;grid-template-columns:minmax(0,1fr)}
+.list button{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:9px 0;text-align:left;border-bottom:1px solid var(--line);line-height:1.2}
+.list button:hover b{text-decoration:underline;text-underline-offset:3px}
+.list b{font-weight:500;flex:1}.list span{font-size:15px;color:var(--mut)}
+.ring{display:inline-block;width:15px;height:13px;border:2.5px solid var(--pin);border-radius:50%;vertical-align:-1px;transform:rotate(-12deg)}.nb{background:var(--soft);padding:9px 12px;border-radius:6px;font-size:16px}.ek{border-left:3px solid var(--mut);padding:1px 0 1px 10px;font-size:15px;line-height:1.35;color:var(--mut)}
+.list .good{color:var(--ok);font-weight:700}.list .bad{color:var(--pinink);font-weight:700}
+.opts{display:grid;gap:8px;margin-top:12px}
+.opts button{min-height:50px;padding:8px 14px;border-radius:6px;background:var(--soft);text-align:left;font-size:18px;font-weight:500;line-height:1.2}
+.opts button:not(:disabled):hover{background:var(--line)}
+.opts button:disabled{cursor:default;color:var(--mut)}
+.opts .hit{background:var(--ok)!important;color:var(--bg)!important;font-weight:700}
+.opts .miss{background:var(--pin)!important;color:#2b0703!important;font-weight:700}
+input[type=text],textarea{width:100%;font-size:18px;padding:10px 12px;border:2px solid var(--line);border-radius:6px;background:var(--bg)}
+input[type=text]:focus,textarea:focus{border-color:var(--stage);outline:0}
+.res{font-size:22px;font-weight:800;line-height:1.15;margin-top:14px!important}.res.y{color:var(--ok)}.res.n{color:var(--pinink)}
+.bar{height:6px;background:var(--soft);border-radius:3px;margin:6px 0 14px}.bar i{display:block;height:100%;border-radius:3px;background:var(--pin)}
+.top{display:flex;justify-content:space-between;font-weight:700;font-size:15px}
+.big{font-size:56px;font-weight:800;line-height:1}
+.kart{margin:14px 0 0;padding:12px 14px 14px;border-radius:6px;background:var(--soft)}
+.kart b{display:block;font-size:21px;font-weight:800;line-height:1.15}.kart b i{font-weight:700}
+.kart p{margin:4px 0 0!important;font-size:16px;line-height:1.35}
+.ikili{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;max-width:420px}.ikili.bir{grid-template-columns:minmax(0,210px)}
+.ikili figure{margin:0}.ikili img,.serit img{display:block;width:100%;aspect-ratio:1;object-fit:contain;background:#fff;border-radius:6px}
+.ikili figcaption{font-size:14px;line-height:1.2;margin-top:4px;color:var(--mut)}
+.kart .b{margin-top:10px;background:var(--bg);min-height:44px}
+.serit{display:flex;gap:10px;overflow-x:auto;margin:6px -4px 0;padding:4px 4px 10px}
+.serit button{flex:0 0 108px;text-align:left;font-size:15px;line-height:1.2;align-self:flex-start}.serit img{margin-bottom:5px;border:1px solid var(--line)}.serit i{display:block;font-weight:700}
+footer{margin-top:22px;padding-top:12px;border-top:1px solid var(--line);font-size:14px;color:var(--mut);line-height:1.35}
+footer a{color:inherit}
+</style>
+
+<script>
+/* yayin_hazirla.py ekledi: kemik dosyaları paketten okunur */
+{const D={"liste.json":{"not":"Sayfadaki kemik listesi. Yeni kemik: klasör adı = id; hazir=true olunca seçilebilir. yon: kemiğin kendi eksenlerinde ön, üst ve medial yönler (noktalar.json'daki 'eksen' ile aynı).","kemikler":[{"id":"os-coxae","ad":"Os coxae","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[14,15,22,23,24,25,26,27,28,29],"delik":[7],"ic":{"2":[3,4,5,6],"11":[13,14,15,16,17,19,21,22,23,24,25,26,27,28,29],"13":[14,15,16,17,19,21],"22":[23,24,25],"27":[28,29],"39":[33,40,44],"42":[49,50,51],"43":[45,46]},"bak":{"22":[-0.94,0.24,0.25]}},{"id":"femur","ad":"Femur","taraf":"sağ","hazir":true,"puruzsuz":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"ic":{"12":[13,14]},"bak":{"5":[0.81,0.36,-0.46]}},{"id":"tibia","ad":"Tibia","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[16,17,18],"ic":{"2":[9,10],"5":[6,7],"12":[13,14,15,16,17,18,19,20],"21":[22,23]}},{"id":"fibula","ad":"Fibula","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[10,11,12],"ic":{"1":[2,3],"5":[6,7,8,9,10,11,12,13],"14":[15,16,17]},"yakin":[[6,7]],"yaklasik":{"13":"Gerçek delik bu modelde görünmüyor; crista medialis üzerindeki küçük çentik işaretlendi."}},{"id":"talus","ad":"Talus","taraf":"sağ","hazir":true,"puruzsuz":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"gorunum":[["Üst",[0,1,0.001]],["Alt",[0,-1,0.001]],["Ön",[0,0,1]],["Arka",[0,0,-1]],["Medial",[1,0,0]],["Lateral",[-1,0,0]]],"bak":{"6":[-0.59,-0.74,0.32]},"ic":{"1":[2,3,4],"7":[8,9,10,11,12,13,14,15,16,17],"9":[10,11,12],"14":[15,16,17]}},{"id":"calcaneus","ad":"Calcaneus","taraf":"sağ","hazir":true,"puruzsuz":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"gorunum":[["Lateral",[-1,0,0]],["Medial",[1,0,0]],["Üst",[0,1,0.001]],["Alt",[0,-1,0.001]],["Ön",[0,0,1]],["Arka",[0,0,-1]]],"ic":{"1":[2,3],"7":[8,12]},"yaklasik":{"11":"Ön yüzün sınırı bu modelde belirsiz; talus'a en yakın yer işaretlendi.","10":"Sinus tarsi iki kemik arasındaki boşluktur; calcaneus'ta tabanı işaretlendi."}},{"id":"ossa-pedis","ad":"Ossa pedis","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"gorunum":[["Dorsal",[0,0,1]],["Plantar",[0,0,-1]],["Medial",[1,0,0]],["Lateral",[-1,0,0]],["Arka",[0,1,0.001]],["Ön",[0,-1,0.001]]],"bak":{"12":[0.14,0.48,-0.87]},"yalniz":[12],"yaklasik":{"12":"Çıkıntı bu modelde silik; eklem yüzünün alt-iç köşesi işaretlendi."},"ic":{"1":[2,3,4,5,6,7,8,9,10,11,12],"4":[5],"9":[10,11,12],"13":[14,15,16,17,18],"14":[17,18],"19":[20,21,22,23,24,25,26,27],"22":[23],"20":[24,25,26,27],"21":[24,25,26,27]},"denk":[[26,27]]},{"id":"scapula","ad":"Scapula","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[1,2,3,4,8,9],"ic":{"1":[2],"4":[3,5,6,7,8,9],"9":[3]},"yaklasik":{"3":"Bu çizgiler bu modelde görünmüyor; kitaplarda beklenen yer işaretlendi."}},{"id":"humerus","ad":"Humerus","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[10,12,16,17,23,24,25],"ic":{"9":[7,8,10,11,12,13,14,15,16,17,18,19],"20":[21,22,24,25]}},{"id":"clavicula","ad":"Clavicula","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"ic":{"1":[2,3],"5":[6,7],"8":[9]},"yakin":[[6,7]]},{"id":"radius","ad":"Radius","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[1,2,3],"ic":{"7":[8,9],"13":[1,2,3,4,5,6,12,14]},"yakin":[[18,20],[5,12],[4,14]],"yaklasik":{"14":"Delik bu modelde görünmüyor; kitaplarda beklenen yer işaretlendi."}},{"id":"ulna","ad":"Ulna","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[1,2,3],"ic":{"13":[1,2,3,4,5,6,14],"15":[16]},"yakin":[[15,16]],"yaklasik":{"14":"Delik bu modelde görünmüyor; kitaplarda beklenen yer işaretlendi."}},{"id":"sternum","ad":"Sternum","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0]},"ic":{"1":[2,3],"5":[7]},"yaklasik":{"8":"Her insanda bulunmaz, modelde yok; bulunduğu yer işaretlendi."}},{"id":"sacrum-coccyx","ad":"Os sacrum ve os coccygis","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0]},"tekYuz":[9,10,13,14,16,17],"delik":[12,15],"ic":{"1":[2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21],"6":[7,8],"9":[10,12,21],"13":[14,15,16,17],"22":[23]},"yuzler":[[12,15,[0,0,1]]],"yaklasik":{"11":"Kanal bu modelde kapalı; deliğin açıldığı duvar işaretlendi.","19":"Kanalın ağzı bu modelde kapalı; olması gereken yer işaretlendi."},"bak":{"11":[-0.78,-0.11,0.61],"12":[0.17,-0.88,0.44],"15":[-0.96,-0.09,-0.25]}},{"id":"atlas-axis","ad":"Atlas ve axis","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0]},"ic":{"2":[3,4],"5":[6,7],"8":[9,11],"10":[9],"13":[14,15,16]},"yaklasik":{"10":"Kemik köprü her insanda bulunmaz, bu modelde yok; başladığı yer işaretlendi."},"bak":{"2":[0.02,0.51,-0.86],"4":[-0.08,-0.47,-0.88],"6":[0,0.39,-0.92],"13":[-0.59,0.73,-0.34],"15":[0.03,0.18,0.98]},"yalniz":[6,15]},{"id":"vertebrae-cervicales","ad":"Vertebrae cervicales (C3–C7)","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0]},"delik":[9,12,20],"ic":{"2":[12],"12":[2],"3":[4,5,19],"6":[7,8,13],"7":[10,11],"9":[10,11],"14":[20,21,22,23,24],"15":[16],"17":[18],"21":[22]},"bak":{"6":[-0.43,-0.27,-0.86],"7":[0.57,0.65,-0.51],"9":[-0.61,-0.5,0.61],"10":[-0.93,0.04,0.35],"11":[-0.96,-0.1,0.25]}},{"id":"vertebrae-thoracicae","ad":"Vertebrae thoracicae (T1–T4)","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0]},"delik":[9,12],"ic":{"2":[12],"12":[2],"3":[4,5,19,20,22],"6":[7,8],"7":[10,11],"9":[10,11],"14":[21],"15":[16],"17":[18]},"yakin":[[11,20],[10,19]],"bak":{"2":[0.1,0.99,0.07],"6":[-0.89,-0.01,-0.46],"7":[-0.98,-0.07,-0.17],"9":[-0.54,-0.2,0.82],"10":[0.12,0.71,0.7],"11":[-1,-0.04,-0.04],"12":[0.07,-0.97,0.25]},"yalniz":[10]},{"id":"vertebrae-lumbales","ad":"Vertebrae lumbales (L1–L5)","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0]},"delik":[9,12],"ic":{"2":[12],"12":[2],"3":[4,5],"6":[7,8],"7":[10,11],"9":[10,11],"14":[19],"15":[16,21],"17":[18]},"denk":[[14,20]],"bak":{"2":[0.02,0.82,-0.57],"12":[0.07,-0.92,0.38]}},{"id":"costae","ad":"Costae (I, II, VII, XII)","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"ic":{"6":[7,8],"9":[10],"11":[14,15,16],"12":[13]},"denk":[[3,4]],"yaklasik":{"17":"Her insanda bulunmaz, modelde yok; en yakın yer işaretlendi.","21":"Oluk bu modelde silik.","24":"Her insanda bulunmaz, modelde yok; en yakın yer işaretlendi."},"bak":{"21":[-0.3,0.76,0.58]}},{"id":"ossa-manus","ad":"Ossa manus","taraf":"sağ","hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"ic":{"14":[11]},"denk":[[27,28]],"yaklasik":{"30":"Bu modelde yok; bulunacağı yer işaretlendi."}},{"id":"patella","ad":"Patella","taraf":"sağ","ek":true,"hazir":true,"puruzsuz":true,"es":true,"yon":{"on":[0,0,1],"ust":[0,1,0],"medial":[1,0,0]},"tekYuz":[5,6,7,8,9],"ic":{"6":[7,8,9]}}]},"e/liste.json":{"not":"Sayfadaki eklem listesi (iş 9'dan sonra). Yeni eklem: python tip/araclar/e_sayfa.py <id> çalıştır (sayfa.glb yazar), buraya {id, ad, taraf, hazir:true, yon} ekle, tip/araclar/e_test.js ile dene. İsteğe bağlı alanlar: ek:true = eklem Modül 1 listesinde yok (menüde 'Listede olmayan eklemler'); gizli:[parça adı] = katmanı açık olsa da gizli başlar; bak:{terim id:{yon,saydam,gizle}} = hesaplanan bakışın yerine geçer. gizli ya da bak değişince e_sayfa.py yeniden çalıştırılır.","eklemler":[{"id":"art-coxae","ad":"Articulatio coxae","taraf":"sağ","hazir":true,"yon":{"on":[0,0,1],"medial":[1,0,0]},"gizli":["Frenula capsulae.r"]}],"kemikAd":{"Hip bone":["Os coxae","os-coxae"],"Femur":["Femur","femur"],"Patella":["Patella","patella"],"Tibia":["Tibia","tibia"],"Fibula":["Fibula","fibula"],"Sacrum":["Os sacrum","sacrum-coccyx"],"Coccyx":["Os coccygis","sacrum-coccyx"],"Scapula":["Scapula","scapula"],"Clavicle":["Clavicula","clavicula"],"Humerus":["Humerus","humerus"],"Radius":["Radius","radius"],"Ulna":["Ulna","ulna"],"Manubrium of sternum":["Manubrium sterni","sternum"],"Body of sternum":["Corpus sterni","sternum"],"Xiphoid process":["Processus xiphoideus","sternum"],"Scaphoid bone":["Os scaphoideum","ossa-manus"],"Lunate bone":["Os lunatum","ossa-manus"],"Triquetrum bone":["Os triquetrum","ossa-manus"],"Pisiform bone":["Os pisiforme","ossa-manus"],"Trapezium bone":["Os trapezium","ossa-manus"],"Trapezoid bone":["Os trapezoideum","ossa-manus"],"Capitate bone":["Os capitatum","ossa-manus"],"Hamate bone":["Os hamatum","ossa-manus"],"Talus":["Talus","talus"],"Calcaneus":["Calcaneus","calcaneus"],"Navicular bone":["Os naviculare","ossa-pedis"],"Cuboid bone":["Os cuboideum","ossa-pedis"],"Medial cuneiform bone":["Os cuneiforme mediale","ossa-pedis"],"Intermediate cuneiform bone":["Os cuneiforme intermedium","ossa-pedis"],"Lateral cuneiform bone":["Os cuneiforme laterale","ossa-pedis"],"Sesamoid bones of foot":["Ossa sesamoidea","ossa-pedis"],"Mandible":["Mandibula"],"Temporal bone":["Os temporale"],"Occipital bone":["Os occipitale"],"Atlas (C1)":["Atlas (C1)","atlas-axis"],"Axis (C2)":["Axis (C2)","atlas-axis"]}},"kelimeler/kelimeler.json":{"not_":"Latince kelime kartları. tip/araclar/kelime_kart.py yazar.","kartlar":[{"id":"lunatum","kok":["lunatum"],"tam":false,"yerine":"","soz":"luna","dil":"Latince","tr":"ay","resim":"lunatum","kemik":"ossa-manus","terim":"5","yon":[-1,0,0],"ornek":"Os lunatum","not":"Os lunatum yandan hilale benzer; iki ucu aşağı bakar.","ayir":true},{"id":"scaphoideum","kok":["scaphoideum"],"tam":false,"yerine":"","soz":"skaphe","dil":"Yunanca","tr":"sandal, kayık","resim":"scaphoideum","kemik":"ossa-manus","terim":"3","yon":[0,-1,0.01],"ornek":"Os scaphoideum","not":"Os scaphoideum’un içi sandal gibi oyuktur.","ayir":true},{"id":"trapezium","kok":["trapezium"],"tam":false,"yerine":"","soz":"trapezium","dil":"Latince","tr":"yamuk","resim":"trapezium","kemik":"ossa-manus","terim":"8","yon":[-1,0,0],"ornek":"Os trapezium","not":"Yüzleri yamuk şeklindedir. Kökü Yunanca trapeza, yani masa.","ayir":true},{"id":"trapezoideum","kok":["trapezoideum","trapezoidea"],"tam":false,"yerine":"","soz":"trapezoideus","dil":"Latince","tr":"yamuğa benzeyen","resim":"trapezoideum","kemik":"ossa-manus","terim":"10","yon":[0,0,-1],"ornek":"Os trapezoideum","not":"“-oideus” eki “gibi, benzeyen” demektir. Trapezium’un küçüğü.","ayir":true},{"id":"triquetrum","kok":["triquetrum"],"tam":false,"yerine":"","soz":"triquetrus","dil":"Latince","tr":"üç köşeli","resim":"triquetrum","kemik":"ossa-manus","terim":"6","yon":[0,0,-1],"ornek":"Os triquetrum","not":"Piramit gibi, üç köşeli kemik."},{"id":"pisiforme","kok":["pisiforme"],"tam":false,"yerine":"","soz":"pisum","dil":"Latince","tr":"bezelye","resim":"pisiforme","kemik":"ossa-manus","terim":"7","yon":[0,0,1],"ornek":"Os pisiforme","not":"Bezelye büyüklüğünde ve bezelye gibi yuvarlak."},{"id":"capitatum","kok":["capitatum"],"tam":false,"yerine":"","soz":"caput","dil":"Latince","tr":"baş","resim":"capitatum","kemik":"ossa-manus","terim":"11","yon":[-1,0,0],"ornek":"Os capitatum","not":"Capitatum “başı olan” demektir: üstte yuvarlak baş, altında boyun.","ayir":true},{"id":"hamatum","kok":["hamatum"],"tam":false,"yerine":"","soz":"hamus","dil":"Latince","tr":"çengel, kanca","resim":"hamatum","kemik":"ossa-manus","terim":"12","yon":[0,1,0.01],"ornek":"Os hamatum","not":"Avuç tarafına uzanan çengeliyle tanınır.","ayir":true},{"id":"hamulus","kok":["hamulus"],"tam":false,"yerine":"","soz":"hamulus","dil":"Latince","tr":"küçük çengel","resim":"hamulus","kemik":"ossa-manus","terim":"13","yon":[-1,0,0],"ornek":"Hamulus ossis hamati","not":"“-ulus” eki küçültür: hamatum’un küçük kancası.","ayir":true},{"id":"metacarpi","kok":["metacarpi"],"tam":false,"yerine":"","soz":"meta + carpus","dil":"Yunanca","tr":"el bileğinden sonra","resim":"metacarpi","kemik":"ossa-manus","terim":"15","yon":[0,0,1],"ornek":"Ossa metacarpi","not":"Carpus el bileği, meta sonra. Resimde kırmızı olanlar."},{"id":"phalanx","kok":["phalanx","phalanges"],"tam":false,"yerine":"","soz":"phalanx","dil":"Yunanca","tr":"asker dizisi","resim":"phalanx","kemik":"ossa-manus","terim":"21","yon":[0,0,1],"ornek":"Phalanges manus","not":"Parmak kemikleri sıra sıra dizilmiş askerler gibidir."},{"id":"sesamoidea","kok":["sesamoidea"],"tam":false,"yerine":"","soz":"sesamon","dil":"Yunanca","tr":"susam","resim":"sesamoidea","kemik":"ossa-manus","terim":"30","yon":[0,0,1],"ornek":"","not":"Tendonun içindeki susam tanesi kadar küçük kemikler."},{"id":"basis","kok":["basis"],"tam":false,"yerine":"","soz":"basis","dil":"Yunanca, Latince","tr":"taban, oturma ucu","resim":"basis","kemik":"ossa-manus","terim":"16","yon":[0,0,1],"ornek":"Os metacarpi III","not":"Kemiğin geniş ucu; sütunun oturduğu taban gibi. El kemiklerinde yukarıdadır."},{"id":"caput","kok":["caput"],"tam":false,"yerine":"","soz":"caput","dil":"Latince","tr":"baş","resim":"collum","kemik":"femur","terim":"1","yon":[0,0,1],"ornek":"Caput femoris","not":"Kemiğin yuvarlak ucu. Hemen altında collum, yani boyun gelir."},{"id":"collum","kok":["collum"],"tam":false,"yerine":"","soz":"collum","dil":"Latince","tr":"boyun","resim":"collum","kemik":"femur","terim":"3","yon":[0,0,1],"ornek":"Collum femoris","not":"Başın altındaki dar kısım."},{"id":"corpus","kok":["corpus"],"tam":false,"yerine":"","soz":"corpus","dil":"Latince","tr":"gövde","resim":"corpus","kemik":"humerus","terim":"9","yon":[0,0,1],"ornek":"Corpus humeri","not":"Kemiğin ana kısmı; ağacın gövdesi gibi."},{"id":"extremitas","kok":["extremitas"],"tam":false,"yerine":"","soz":"extremitas","dil":"Latince","tr":"uç, son","resim":"extremitas","kemik":"clavicula","terim":"1","yon":[-1,0,1],"ornek":"Clavicula’nın iki ucu","not":"Kemiğin bittiği uç."},{"id":"clavicula","kok":["clavicula"],"tam":false,"yerine":"","soz":"clavicula","dil":"Latince","tr":"küçük anahtar","resim":"clavicula","kemik":"clavicula","terim":"","yon":[0,1,0.01],"ornek":"Clavicula","not":"Üstten bakınca S gibi kıvrılan eski bir anahtara benzer."},{"id":"conoideum","kok":["conoideum"],"tam":false,"yerine":"","soz":"konos","dil":"Yunanca","tr":"koni","resim":"conoideum","kemik":"clavicula","terim":"6","yon":[1,0.3,-1],"ornek":"Tuberculum conoideum","not":"Clavicula’nın altından koni gibi sarkan küçük çıkıntı."},{"id":"impressio","kok":["impressio"],"tam":false,"yerine":"","soz":"impressio","dil":"Latince","tr":"baskı izi","resim":"impressio","kemik":"clavicula","terim":"3","yon":[0,-1,0.01],"ornek":"Impressio lig. costoclavicularis","not":"Bağın bastırdığı yer; kumdaki ayak izi gibi."},{"id":"scapula","kok":["scapula"],"tam":false,"yerine":"","soz":"scapula","dil":"Latince","tr":"kürek kemiği","resim":"scapula","kemik":"scapula","terim":"","yon":[0,0,-1],"ornek":"Scapula","not":"Türkçesi de aynı benzetme: kürek."},{"id":"spina","kok":["spina","spinosus"],"tam":false,"yerine":"","soz":"spina","dil":"Latince","tr":"diken","resim":"spina","kemik":"scapula","terim":"5","yon":[0,0,-1],"ornek":"Spina scapulae","not":"Dal üstündeki diken gibi çıkan sivri kemik."},{"id":"acromion","kok":["acromion","acromialis","acromii"],"tam":false,"yerine":"","soz":"akron + omos","dil":"Yunanca","tr":"omuz çıkıntısı","resim":"acromion","kemik":"scapula","terim":"10","yon":[-1,0,1],"ornek":"Acromion","not":"Akron uç, omos omuz: omzun tepesi, zırhın omuzluğu gibi."},{"id":"coracoideus","kok":["coracoideus","coracoidea"],"tam":false,"yerine":"","soz":"korax","dil":"Yunanca","tr":"karga (kuzgun)","resim":"coracoideus","kemik":"scapula","terim":"15","yon":[-1,0,0],"ornek":"Processus coracoideus","not":"Çıkıntı, karganın öne uzanan gagasına benzer."},{"id":"incisura","kok":["incisura","incisurae"],"tam":false,"yerine":"","soz":"incisura","dil":"Latince","tr":"çentik","resim":"incisura","kemik":"scapula","terim":"14","yon":[0,0,1],"ornek":"Incisura scapulae","not":"Kemiğin kenarında, tahtaya açılmış çentik gibi girinti."},{"id":"cavitas","kok":["cavitas"],"tam":false,"yerine":"","soz":"cavitas","dil":"Latince","tr":"oyuk","resim":"cavitas","kemik":"scapula","terim":"21","yon":[-1,0,1],"ornek":"Cavitas glenoidalis","not":"Sığ oyuk; ağaç kovuğu gibi."},{"id":"trigonum","kok":["trigonum"],"tam":false,"yerine":"","soz":"trigonum","dil":"Latince","tr":"üçgen","resim":"trigonum","kemik":"scapula","terim":"7","yon":[0,0,-1],"ornek":"Trigonum spinae","not":"Spina’nın başladığı yerdeki küçük üçgen alan."},{"id":"margo","kok":["margo"],"tam":false,"yerine":"","soz":"margo","dil":"Latince","tr":"kenar","resim":"margo","kemik":"scapula","terim":"17","yon":[0,0,-1],"ornek":"Margo medialis","not":"Pizza diliminin kenarı gibi, kemiğin kenarı."},{"id":"angulus","kok":["angulus"],"tam":false,"yerine":"","soz":"angulus","dil":"Latince","tr":"köşe","resim":"angulus","kemik":"scapula","terim":"19","yon":[0,0,-1],"ornek":"Angulus inferior","not":"Gönyenin sivri köşesi gibi, iki kenarın birleştiği yer."},{"id":"fossasub","kok":["Fossa subscapularis"],"tam":true,"yerine":"fossa","soz":"fossa","dil":"Latince","tr":"çukur","resim":"fossasub","kemik":"scapula","terim":"2","yon":[1,0,0],"ornek":"Fossa subscapularis","not":"Kürek kemiğinin ön yüzündeki geniş, sığ çukur."},{"id":"fossa","kok":["fossa"],"tam":false,"yerine":"","soz":"fossa","dil":"Latince","tr":"çukur","resim":"fossa","kemik":"humerus","terim":"23","yon":[0,0,-1],"ornek":"Fossa olecrani","not":"Toprağa kazılmış çukur gibi derin yer."},{"id":"facies","kok":["facies"],"tam":false,"yerine":"","soz":"facies","dil":"Latince","tr":"yüz, yüzey","resim":"facies","kemik":"scapula","terim":"1","yon":[1,0,0],"ornek":"Facies costalis","not":"Kemiğin bir yüzü. Yanındaki kelime nereye baktığını söyler: facies costalis kaburgaya bakan yüzdür."},{"id":"articularis","kok":["articularis"],"tam":false,"yerine":"","soz":"articulus","dil":"Latince","tr":"eklem","resim":"articularis","kemik":"femur","terim":"23","yon":[-1,0,0],"ornek":"Condylus lateralis","not":"Eklem yüzü: menteşe gibi başka kemikle birleşen yer."},{"id":"sulcus","kok":["sulcus","sulci"],"tam":false,"yerine":"","soz":"sulcus","dil":"Latince","tr":"oluk","resim":"sulcus","kemik":"humerus","terim":"6","yon":[0,0,1],"ornek":"Sulcus intertubercularis","not":"Su oluğu gibi uzun yarık; içinden tendon, damar ya da sinir geçer."},{"id":"tuberculum","kok":["tuberculum"],"tam":false,"yerine":"","soz":"tuberculum","dil":"Latince","tr":"küçük tümsek","resim":"tuberculum","kemik":"humerus","terim":"5","yon":[-1,0,1],"ornek":"Tuberculum minus","not":"Yüzeyden kabaran küçük yumru, köstebek tümseği gibi."},{"id":"linea","kok":["linea","lineae"],"tam":false,"yerine":"","soz":"linea","dil":"Latince","tr":"çizgi","resim":"linea","kemik":"femur","terim":"12","yon":[0,0,-1],"ornek":"Linea aspera","not":"Yüzeyde uzanan ince kabarık çizgi."},{"id":"processus","kok":["processus"],"tam":false,"yerine":"","soz":"processus","dil":"Latince","tr":"çıkıntı","resim":"processus","kemik":"vertebrae-thoracicae","terim":"13","yon":[-1,0,0],"ornek":"Processus spinosus","not":"Gövdeden dal gibi çıkan uzantı."},{"id":"trochlea","kok":["trochlea","trochlearis"],"tam":false,"yerine":"","soz":"trochlea","dil":"Latince","tr":"makara","resim":"trochlea","kemik":"humerus","terim":"21","yon":[0,0,1],"ornek":"Trochlea humeri","not":"Ortası oluklu makara; humerus’ta ulna bu olukta döner."},{"id":"capitulum","kok":["capitulum"],"tam":false,"yerine":"","soz":"capitulum","dil":"Latince","tr":"küçük baş","resim":"capitulum","kemik":"humerus","terim":"22","yon":[0,0,1],"ornek":"Capitulum humeri","not":"Caput baş, capitulum küçük baş."},{"id":"condylus","kok":["condylus"],"tam":false,"yerine":"","soz":"kondylos","dil":"Yunanca","tr":"parmak boğumu","resim":"condylus","kemik":"femur","terim":"25","yon":[0,0,-1],"ornek":"İki condylus","not":"Yumruktaki yuvarlak boğumlar gibi."},{"id":"acetabulum","kok":["acetabulum"],"tam":false,"yerine":"","soz":"acetabulum","dil":"Latince","tr":"sirke kabı","resim":"acetabulum","kemik":"os-coxae","terim":"2","yon":[-1,0,0],"ornek":"Acetabulum","not":"Romalıların sofradaki yuvarlak sirke kabı."},{"id":"lunata","kok":["lunata"],"tam":false,"yerine":"","soz":"luna","dil":"Latince","tr":"ay","resim":"lunata","kemik":"os-coxae","terim":"6","yon":[-1,0,0],"ornek":"Facies lunata","not":"Acetabulum’un içindeki, altı açık hilal şeklindeki eklem yüzü."},{"id":"auricularis","kok":["auricularis"],"tam":false,"yerine":"","soz":"auricula","dil":"Latince","tr":"kulak","resim":"auricularis","kemik":"os-coxae","terim":"29","yon":[1,0,0],"ornek":"Facies auricularis","not":"Kulak kepçesine benzeyen eklem yüzü."},{"id":"ala","kok":["ala"],"tam":false,"yerine":"","soz":"ala","dil":"Latince","tr":"kanat","resim":"ala","kemik":"os-coxae","terim":"11","yon":[-1,0,0],"ornek":"Ala ossis ilii","not":"Kanat gibi yayılan geniş, yassı kısım."},{"id":"crista","kok":["crista"],"tam":false,"yerine":"","soz":"crista","dil":"Latince","tr":"ibik","resim":"crista","kemik":"os-coxae","terim":"13","yon":[-1,0,0],"ornek":"Crista iliaca","not":"Horozun ibiği gibi kenarda yükselen sırt."},{"id":"pecten","kok":["pecten"],"tam":false,"yerine":"","soz":"pecten","dil":"Latince","tr":"tarak","resim":"pecten","kemik":"os-coxae","terim":"45","yon":[0,1,0.01],"ornek":"Pecten ossis pubis","not":"Tarağa benzetilen keskin sırt."},{"id":"sternum","kok":["sternum","sternalis"],"tam":false,"yerine":"","soz":"sternon","dil":"Yunanca","tr":"göğüs","resim":"sternum","kemik":"sternum","terim":"","yon":[0,0,1],"ornek":"Sternum","not":"Göğüs kemiği. Şekli, sapı yukarıda duran bir kılıca benzer."},{"id":"manubrium","kok":["manubrium"],"tam":false,"yerine":"","soz":"manubrium","dil":"Latince","tr":"kabza, sap","resim":"sternum","kemik":"sternum","terim":"1","yon":[0,0,1],"ornek":"Sternum","not":"Kılıcın tutulan yeri: en üstteki kısım."},{"id":"xiphoideus","kok":["xiphoideus"],"tam":false,"yerine":"","soz":"xiphos","dil":"Yunanca","tr":"kılıç","resim":"sternum","kemik":"sternum","terim":"6","yon":[0,0,1],"ornek":"Sternum","not":"Kılıcın ucu: en alttaki sivri parça."},{"id":"promontorium","kok":["promontorium"],"tam":false,"yerine":"","soz":"promontorium","dil":"Latince","tr":"burun (denize uzanan kaya)","resim":"promontorium","kemik":"sacrum-coccyx","terim":"3","yon":[-1,0,0],"ornek":"Promontorium","not":"Denize uzanan kayalık burun gibi öne çıkan kenar."},{"id":"coccyx","kok":["coccygis","coccygeum"],"tam":false,"yerine":"","soz":"kokkyx","dil":"Yunanca","tr":"guguk kuşu","resim":"coccyx","kemik":"sacrum-coccyx","terim":"22","yon":[1,0,0],"ornek":"Os coccygis","not":"Kuyruk sokumu, guguk kuşunun gagasına benzetilmiş."},{"id":"cornu","kok":["cornu"],"tam":false,"yerine":"","soz":"cornu","dil":"Latince","tr":"boynuz","resim":"cornu","kemik":"sacrum-coccyx","terim":"18","yon":[0,0,-1],"ornek":"Cornu sacrale","not":"Aşağı bakan iki küçük boynuz."},{"id":"dens","kok":["dens","dentis"],"tam":false,"yerine":"","soz":"dens","dil":"Latince","tr":"diş","resim":"dens","kemik":"atlas-axis","terim":"13","yon":[0,0,1],"ornek":"Dens axis","not":"Axis’ten yukarı çıkan diş; atlas bunun çevresinde döner."},{"id":"atlas","kok":["atlas"],"tam":false,"yerine":"","soz":"Atlas","dil":"Yunanca","tr":"gökyüzünü taşıyan dev","resim":"atlas","kemik":"atlas-axis","terim":"1","yon":[0,0,1],"ornek":"Atlas","not":"Dev Atlas gökyüzünü, atlas omuru da başı taşır."},{"id":"uncus","kok":["uncus"],"tam":false,"yerine":"","soz":"uncus","dil":"Latince","tr":"kanca","resim":"uncus","kemik":"vertebrae-cervicales","terim":"19","yon":[0,0,1],"ornek":"Uncus corporis","not":"Omur gövdesinin yanında yukarı kıvrılan kenar."},{"id":"coronoideus","kok":["coronoideus","coronoidea"],"tam":false,"yerine":"","soz":"korone","dil":"Yunanca","tr":"karga","resim":"coronoideus","kemik":"ulna","terim":"10","yon":[-1,0,0],"ornek":"Processus coronoideus","not":"Çukurla birlikte açık bir karga gagasına benzer. Bazı kaynaklar “taç” diye çevirir."},{"id":"olecranon","kok":["olecranon","olecrani"],"tam":false,"yerine":"","soz":"olene + kranion","dil":"Yunanca","tr":"dirsek başı","resim":"olecranon","kemik":"ulna","terim":"7","yon":[-1,0,0],"ornek":"Olecranon","not":"Dirseğini bükünce arkada ele gelen sivri yer."},{"id":"styloideus","kok":["styloideus"],"tam":false,"yerine":"","soz":"stylos","dil":"Yunanca","tr":"sütun","resim":"styloideus","kemik":"ulna","terim":"17","yon":[-1,0,0],"ornek":"Processus styloideus","not":"Kemiğin ucundan ince bir sütun gibi uzanan çıkıntı."},{"id":"ramus","kok":["ramus"],"tam":false,"yerine":"","soz":"ramus","dil":"Latince","tr":"dal","resim":"ramus","kemik":"os-coxae","terim":"39","yon":[-1,0,1],"ornek":"Ramus ischiopubicus","not":"Gövdeden ayrılan kol; ağaç dalı gibi."},{"id":"foramen","kok":["foramen","foramina"],"tam":false,"yerine":"","soz":"foramen","dil":"Latince","tr":"delik","resim":"foramen","kemik":"os-coxae","terim":"7","yon":[-1,0,1],"ornek":"Foramen obturatum","not":"İçinden damar ya da sinir geçen delik. Foramen obturatum büyüktür ama çoğu zarla kapalıdır."},{"id":"labium","kok":["labium"],"tam":false,"yerine":"","soz":"labium","dil":"Latince","tr":"dudak","resim":"labium","kemik":"os-coxae","terim":"14","yon":[0,0,1],"ornek":"Crista iliaca’nın kenarı","not":"Kalın kenarın iki dudağından biri: internum iç, externum dış."},{"id":"tuberositas","kok":["tuberositas","tuber"],"tam":false,"yerine":"","soz":"tuber","dil":"Latince","tr":"yumru","resim":"tuberositas","kemik":"radius","terim":"11","yon":[1,0,0],"ornek":"Tuberositas radii","not":"Pürüzlü, kabarık yer; patates gibi. Çoğuna kas ya da bağ tutunur."},{"id":"apex","kok":["apex"],"tam":false,"yerine":"","soz":"apex","dil":"Latince","tr":"tepe, sivri uç","resim":"apex","kemik":"sacrum-coccyx","terim":"21","yon":[0,0,1],"ornek":"Apex ossis sacri","not":"Kemiğin sivri ucu. Sacrum’da ve patella’da aşağı bakar."},{"id":"arcus","kok":["arcus"],"tam":false,"yerine":"","soz":"arcus","dil":"Latince","tr":"kemer, yay","resim":"arcus","kemik":"atlas-axis","terim":"8","yon":[0,1,0.01],"ornek":"Atlas’ın iki kemeri","not":"Taş kemer gibi kavis yapan kısım."},{"id":"canalis","kok":["canalis"],"tam":false,"yerine":"","soz":"canalis","dil":"Latince","tr":"kanal","resim":"canalis","kemik":"vertebrae-lumbales","terim":"2","yon":[0,1,0.01],"ornek":"Canalis vertebralis","not":"Boru gibi uzanan yol; canalis vertebralis’in içinden omurilik geçer."},{"id":"tibia","kok":["tibia"],"tam":false,"yerine":"","soz":"tibia","dil":"Latince","tr":"kaval, flüt","resim":"tibia","kemik":"tibia","terim":"","yon":[0,0,1],"ornek":"Tibia","not":"Uzun ve düz; üstü geniş bir kavala benzer. Türkçesi de kaval kemiği."},{"id":"malleolus","kok":["malleolus","malleoli","malleolaris"],"tam":false,"yerine":"","soz":"malleolus","dil":"Latince","tr":"küçük çekiç","resim":"malleolus","kemik":"tibia","terim":"21","yon":[0,0,1],"ornek":"Malleolus medialis","not":"Ayak bileğinde aşağı inen çıkıntı. Malleus çekiç, malleolus küçük çekiç."},{"id":"eminentia","kok":["eminentia"],"tam":false,"yerine":"","soz":"eminentia","dil":"Latince","tr":"yükselti, tepecik","resim":"eminentia","kemik":"tibia","terim":"5","yon":[0,0,-1],"ornek":"Eminentia intercondylaris","not":"Düz yüzeyin ortasında yükselen tepecik."},{"id":"fibula","kok":["fibula"],"tam":false,"yerine":"","soz":"fibula","dil":"Latince","tr":"toka iğnesi","resim":"fibula","kemik":"fibula","terim":"","yon":[0,0,1],"ornek":"Fibula","not":"Tibia’nın yanında ince bir iğne gibi durur; Romalıların elbise tokasının iğnesine benzer."},{"id":"patella","kok":["patella"],"tam":false,"yerine":"","soz":"patella","dil":"Latince","tr":"küçük tabak","resim":"patella","kemik":"patella","terim":"","yon":[0,1,-1],"ornek":"Patella","not":"Diz kapağı. Üstten ve arkadan bakınca küçük, sığ bir tabağa benzer."},{"id":"talus","kok":["talus"],"tam":false,"yerine":"","soz":"talus","dil":"Latince","tr":"aşık kemiği, ayak bileği","resim":"talus","kemik":"talus","terim":"","yon":[0,1,0.01],"ornek":"Talus","not":"Romalılar koyunun aynı kemiğiyle zar gibi aşık oynardı; oyunun adı da talus idi."},{"id":"calcaneus","kok":["calcaneus","calcanea"],"tam":false,"yerine":"","soz":"calx","dil":"Latince","tr":"topuk","resim":"calcaneus","kemik":"calcaneus","terim":"","yon":[1,0,0],"ornek":"Calcaneus","not":"Topuk kemiği. Yandan bakınca arkadaki büyük kısım topuğun kendisidir."},{"id":"sustentaculum","kok":["sustentaculum"],"tam":false,"yerine":"","soz":"sustentaculum","dil":"Latince","tr":"destek, dayanak","resim":"sustentaculum","kemik":"calcaneus","terim":"7","yon":[0,0,1],"ornek":"Sustentaculum tali","not":"Duvardaki raf gibi yana çıkar ve talus’u alttan taşır."},{"id":"naviculare","kok":["naviculare","navicularis"],"tam":false,"yerine":"","soz":"navicula","dil":"Latince","tr":"küçük gemi","resim":"naviculare","kemik":"ossa-pedis","terim":"4","yon":[0,0,1],"ornek":"Os naviculare","not":"Talus’a bakan yüzü tekne gibi oyuktur. Eldeki scaphoideum da aynı benzetme, Yunancası.","ayir":true},{"id":"cuboideum","kok":["cuboideum","cuboidea"],"tam":false,"yerine":"","soz":"kybos","dil":"Yunanca","tr":"küp","resim":"cuboideum","kemik":"ossa-pedis","terim":"9","yon":[-1,0,0],"ornek":"Os cuboideum","not":"Kabaca küp şeklinde. “-oideum” eki “gibi, benzeyen” demektir.","ayir":true},{"id":"cuneiforme","kok":["cuneiforme"],"tam":false,"yerine":"","soz":"cuneus","dil":"Latince","tr":"takoz, kama","resim":"cuneiforme","kemik":"ossa-pedis","terim":"7","yon":[0,-1,0.01],"ornek":"Os cuneiforme intermedium","not":"Üstü geniş, altı dar; taşların arasına çakılan takoz gibi. Ayakta üç tane var.","ayir":true},{"id":"metatarsi","kok":["metatarsi"],"tam":false,"yerine":"","soz":"meta + tarsus","dil":"Yunanca","tr":"ayak bileğinden sonra","resim":"metatarsi","kemik":"ossa-pedis","terim":"13","yon":[0,0,1],"ornek":"Ossa metatarsi","not":"Tarsus ayak bileği kemikleri, meta sonra. Resimde kırmızı olanlar."}]}},PK={},asil=window.fetch.bind(window),yok=()=>new Response('',{status:404}),paket=k=>PK[k]?Promise.resolve(PK[k]):asil('paket/'+k+'.json').then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>PK[k]=j);
+window.fetch=async(u,o)=>{if(typeof u!=='string'||!/^(\.\.\/)?(kemikler|eklemler)\//.test(u))return asil(u,o);if(u.startsWith('../'))return yok();
+ const ek=u.startsWith('eklemler/'),y=u.slice(9),s=y.indexOf('/');let v=D[(ek?'e/':'')+y];if(v==null&&s>0&&!y.startsWith('kelimeler/')&&!y.endsWith('.glb'))v=(await paket((ek?'eklem-':'')+y.slice(0,s)))[y.slice(s+1)];return v==null?yok():new Response(typeof v==='string'?v:JSON.stringify(v))};
+let R=null;const koy=()=>{if(R)for(const i of document.querySelectorAll('img[src^="kemikler/kelimeler/"]')){const a=R[i.getAttribute('src').slice(19)];if(a)i.src='data:image/webp;base64,'+a}};
+addEventListener('load',()=>{new MutationObserver(koy).observe(document.body,{childList:true,subtree:true});paket('resimler').then(r=>{R=r;koy()}).catch(()=>{})})}
+</script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
+<script>
+{
+/* Kemik atlası. Femur demosunun görünümü; veri tip/kemikler/<kemik>/ klasöründen okunur.
+   Yeni kemik: tip/kemikler/liste.json'a ekle (hazir:true), klasörde terimler.json, noktalar.json, <kemik>.glb.
+   liste.json'da isteğe bağlı seçim kuralları (hepsi terim id'si):
+   ic {dış:[içtekiler]}: dış bölge sorulunca içteki yapıya dokunmak da doğru; yakin [[a,b]]: ikisinden mm olarak yakın olan seçilir;
+   yuzler [[a,b]]: ince kemiğin iki yüzü, bakılan yüzdeki seçilir; yaklasik {id:not}: etikette "(yaklaşık)" yazar, not panelde görünür;
+   bak {id:[x,y,z]}: noktaya bu yönden bakılır (delik içindeki noktalar için; yoksa yüzey normalinden hesaplanır); deliğin öbür ağzından bakınca gizlenir.
+   yon.medial yazılmazsa kemik orta hattadır: Medial/Lateral yerine Sağ/Sol düğmesi çıkar (X+ hastanın solu).
+   yuzler çiftine üçüncü öğe [x,y,z] yazılırsa: bu yandan bakınca ilki, karşısından bakınca ikincisi seçilir (iki yanda da eşi olan delikler için).
+   tekYuz [id]: yalnız kendi yüzünden dokunulunca doğru (ince kemikte öbür yüz birkaç mm ötededir; dokunulan yerin yüzey yönüne bakılır).
+   delik [id]: bölge çizgisi bir deliğin kenarıdır; deliğin boşluğuna dokunmak da doğru.
+   denk [[a,b]]: aynı yere iki ad (ya da ayırt edilemeyen iki terim): biri öbürünün yerine doğru sayılır, biri öbürüne şık olmaz.
+   es:true: klasördeki es.json okunur (araclar/c_es.py yazar). Tek kemiklerde geniş yapıların bölgesini de o verir (noktalar.json'daki bölgenin yerine geçer). Omurlar, el, kaburgalar, sternum, sacrum: aynı yapının öbür omurdaki, parmaktaki ya da soldaki yerine dokunmak da doğru;
+   "parca" yazan terim (Atlas, Os lunatum) o parçanın tamamıdır ve tamamı boyanır; bitişik kemikler parça numarasıyla ayrılır.
+   yalniz [id]: bu terim seçilince ya da sorulunca yalnız kendi parçası görünür (karşısındaki kemiğin kapattığı eklem yüzleri).
+   puruzsuz:true: yalnız ekranda görünen yüzey inceltilir, ışık/gölge ve çözünürlük artar; dokunma ve noktalar asıl modelle hesaplanır (tüm kemiklerde açık; yeni kemiğe de yaz).
+   ek:true (liste.json): kemik Modül 1 listesinde yok; menüde "Listede olmayanlar" başlığı altında durur. terimler.json'da terim alanları eklemlerdekiyle aynı:
+   kaynak:"ek", eklendi:"2026-12-22", dayanak:"TA2 no; kaynak adı", isteğe bağlı ingilizce; dosya başında kaynaklar [{ad,url,bakildi}]. Sayfa "listede yok" yazısını bunlardan kurar.
+   gorunum [[ad,[x,y,z]],...]: görünüm düğmelerinin adı ve bakış yönü, ilki açılış görünümüdür (yazılmazsa Ön, Arka, Medial, Lateral, Üst, Alt). Örnek: talus Üst'ten, ossa-pedis Dorsal'den açılır.
+   Eklemler: eklemler/liste.json + eklemler/<id>/terimler.json ve sayfa.glb (araclar/e_sayfa.py yazar). Eklemde nokta değil parça sorulur: terim = parça kümesi (pc).
+   Katman düğmeleri (kapsül, bağlar, keseler, kaslar, damar ve sinir, saydam kemik) neyin göründüğünü seçer; bir yapı seçilince önünü kapatan parçalar kendiliğinden çekilir, içerideki yapıda kemik saydamlaşır.
+   Listede olmayan terimler sınava ancak "Ek bilgiyi de sor" açılınca girer (SOR); listeden hiç terimi olmayan kemik ya da eklemde hepsi sorulur.
+   klasor: veriyi başka kemiğin klasöründen okur (şu an kullanılmıyor);
+   model: klasördeki başka glb'nin adı (örnek: femur-z, Z-Anatomy, CC BY-SA; şu an kullanılmıyor). glb'de _KIKIRDAK (0–1) varsa eklem kıkırdağı ayrı renkte görünür. */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const KEY='kemik-atlasi-1',still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const V3=a=>new THREE.Vector3(...a);
+
+/* ---------- kayıtlı durum (yalnız bu tarayıcıda) ---------- */
+let S={mode:'learn',typed:false,bone:'',st:{},chk:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let B=null;                                        // yüklü kemik
+const ST=()=>S.st[B.id]||(S.st[B.id]={}), CHK=()=>S.chk[B.id]||(S.chk[B.id]={});
+let esY=null;                                       // dokunulan eş yer {q terim, n dokunulan nokta, l çizgi, c parçalar}: vurgu örnek yerine orada görünür
+const spot=p=>esY&&esY.q===p?esY.n:CHK()[p.id]?.p||p.p;   // kontrolde taşınmışsa yeni yer
+let sel=null,names=true,noktalar=true,Q=null,moving=false;
+
+/* ---------- veri ---------- */
+async function getir(p,tur,kok='kemikler/'){
+  for(const b of [kok,'../'+kok]){
+    try{const r=await fetch(b+p);if(r.ok&&!(r.headers.get('content-type')||'').includes('html'))return tur==='buf'?await r.arrayBuffer():tur==='txt'?await r.text():await r.json()}catch(e){}}
+  throw new Error(p+' bulunamadı')}
+async function glb(k,ad=k,kok){try{return await getir(k+'/'+ad+'.glb','buf',kok)}catch(e){const t=await getir(k+'/'+ad+'.glb.txt','txt',kok);return Uint8Array.from(atob(t.trim()),c=>c.charCodeAt(0)).buffer}}
+
+/* ---------- Latince kelime kartları ----------
+   kemikler/kelimeler/kelimeler.json (araclar/kelime_kart.py yazar). Terimin Latince adındaki kelimeye göre kendiliğinden eşleşir; yeni kemikte ayrıca iş yok.
+   Dosya yüklenemezse sayfa kartsız çalışır. */
+let KART=[];
+const kelimeler=s=>s.toLowerCase().replace(/[^a-z ]/g,' ').split(/ +/);
+const kartlari=la=>{const w=kelimeler(la),a=KART.filter(c=>c.tam?c.kok[0]===la:c.kok.some(k=>w.includes(k))),y=a.map(c=>c.yerine);
+  return a.filter(c=>!y.includes(c.id)).map(c=>({c,i:c.tam?0:Math.min(...c.kok.map(k=>w.indexOf(k)).filter(i=>i>=0))})).sort((x,z)=>x.i-z.i).map(e=>e.c)};
+const RES=ad=>(KART.yol||'')+'kelimeler/'+ad+'.webp';
+const kartHtml=(L,dugme)=>L.map(c=>`<section class="kart"><b><i lang="la">${esc(c.soz)}</i> = ${esc(c.tr)}</b><p class="mut">${esc(c.dil)}. ${esc(c.not)}</p><div class="ikili ${c.ornek?'':'bir'}">${c.ornek?`<figure><img loading="lazy" src="${RES('k_'+c.resim)}" alt="${esc(c.ornek)} kemiği"><figcaption>${esc(c.ornek)}</figcaption></figure>`:''}<figure><img loading="lazy" src="${RES(c.resim)}" alt="${esc(c.tr)}"><figcaption>${esc(c.tr)}</figcaption></figure></div>${dugme&&c.ornek&&c.kemik===B.id?`<button class="b" data-aci="${esc(c.id)}">Kemiğe bu açıdan bak</button>`:''}</section>`).join('');
+/* 3D ekranda ismin yanındaki küçük resim: her kart kemikte bir kez, kendi örneğinin (yoksa ilk geçtiği terimin) yanında */
+const simgeler=()=>{if(B.simge)return B.simge;const g=new Map;B.LIST.forEach(p=>kartlari(p.la).forEach(c=>{if(!g.has(c)||c.kemik===B.id&&c.terim===p.id)g.set(c,p)}));
+  const o={},res=new Set;for(const [c,p] of [...g].sort((a,b)=>(b[0].kemik===B.id)-(a[0].kemik===B.id)))if(!o[p.id]&&!res.has(c.id)){o[p.id]=c;res.add(c.id)}return B.simge=o};
+/* seçilen terimin kartları: kemiğin en az kapandığı köşe (ışınla bakılır), etiketin ve noktanın üstüne gelmez */
+function koseKoy(){const k=$('#kose'),L=S.mode==='learn'&&sel?kartlari(sel.la).slice(0,2):[];k.hidden=!L.length;if(!L.length)return;
+  if(k.dataset.id!==B.id+sel.id){k.dataset.id=B.id+sel.id;k.innerHTML=L.map(c=>`<button data-k="${esc(c.id)}" aria-label="${esc(c.soz)} = ${esc(c.tr)}, büyüt"><img src="${RES(c.resim)}" alt=""><i lang="la">${esc(c.soz)}</i><br>${esc(c.tr)}</button>`).join('')}
+  const W=stage.clientWidth,H=stage.clientHeight,w=k.offsetWidth,h=k.offsetHeight,lb=$('#labels .sel'),n=toScreen(spot(sel)),e=lb?{x:lb.offsetLeft,y:lb.offsetTop,w:lb.offsetWidth,h:lb.offsetHeight}:null;
+  const ust=44,yer=[];for(const y of[H-h-8,ust,(H-h+ust)/2])for(const x of[8,W-w-8])yer.push({x,y});
+  const dolu=(x,y)=>{const d=new THREE.Vector3(x/W*2-1,1-y/H*2,.5).unproject(cam).sub(cam.position).normalize();return hit(cam.position,d)<1e8?1:0};
+  for(const p of yer){p.c=0;for(const a of[.08,.5,.92])for(const b of[.08,.5,.92])p.c+=dolu(p.x+w*a,p.y+h*b);
+    if(e&&p.x<e.x+e.w+6&&p.x+w>e.x-6&&p.y<e.y+e.h+6&&p.y+h>e.y-6)p.c+=20;if(n.x>p.x-14&&n.x<p.x+w+14&&n.y>p.y-14&&n.y<p.y+h+14)p.c+=20}
+  const b=yer.reduce((a,p)=>p.c<a.c?p:a);k.style.left=b.x+'px';k.style.top=b.y+'px'}
+const buyut=c=>{const b=$('#buyuk');b.hidden=!c;b.innerHTML=c?`<button aria-label="Kartı kapat">${kartHtml([c])}<span class="kapat">Kapatmak için dokun</span></button>`:'';if(c)b.firstChild.focus({preventScroll:true})};
+$('#kose').onclick=e=>{const b=e.target.closest('button');if(b)buyut(KART.find(c=>c.id===b.dataset.k))};
+$('#buyuk').onclick=()=>buyut(null);addEventListener('keydown',e=>{if(e.key==='Escape')buyut(null)});
+/* kemiğin bütün kartları: dokununca o kelimenin geçtiği terim açılır */
+const serit=()=>{const g=new Map;B.LIST.forEach(p=>kartlari(p.la).forEach(c=>{if(!g.has(c)||c.kemik===B.id&&c.terim===p.id)g.set(c,p)}));
+  return g.size?`<h3>Latince kelimeler</h3><div class="serit">${[...g].map(([c,p])=>`<button data-id="${esc(p.id)}"><img loading="lazy" src="${RES(c.resim)}" alt=""><i lang="la">${esc(c.soz)}</i>${esc(c.tr)}</button>`).join('')}</div>`:''};
+
+/* ---------- 3D sahne ---------- */
+const lin=h=>new THREE.Color(h).convertSRGBToLinear();
+const deep=lin('#7d5536'),ivory=lin('#f0e5cd'),kikirdak=lin('#d6e1e4');
+const stage=$('#view'),cv=$('#cv'),scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(28,1,2,6000);
+let gl;try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){$('#wait').textContent='Bu cihaz 3D görüntüyü (WebGL) açamadı. Başka bir tarayıcıyla dene.'}
+const NR=32,U={uA:{value:[...Array(NR)].map(()=>new THREE.Vector3)},uN:{value:0},uR:{value:1},uC:{value:lin('#ff4a33')},uP:{value:0}};
+const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62});
+U.uG={value:0};U.uF={value:1};                     // ince kemik dokusu (yalnız puruzsuz kemikte); uF: dokunun sıklığı, küçük kemikte sıklaşır
+U.uS={value:new THREE.Matrix3()};U.uY={value:0};      // yumuşak gölge: yüzey normalini gölge haritasına çevirir; haritanın derinlik/genişlik oranı
+/* yumuşak düşen gölge: engel yakınsa kenar netçe, uzaksa geniş; çok yakın engelin gölgesi silinir (çukurları ince gölge zaten koyultuyor); yüzeyin eğimi hesaba katılır ki geniş örnekleme leke yapmasın */
+const GOLGE=`#ifdef USE_SHADOWMAP
+uniform mat3 uS;uniform float uY;
+float yumGolge(sampler2D m,float bias,vec4 q){vec3 c=q.xyz/q.w;c.z+=bias;if(c.z>1.||c.x<0.||c.x>1.||c.y<0.||c.y>1.)return 1.;
+vec3 n=uS*normalize(vNormal);vec2 e=clamp(-n.xy/(abs(n.z)<1e-5?1e-5:n.z),-2.,2.);
+float f=6.2832*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(.06711056,.00583715)))),t=0.,u=0.,l=0.;
+for(int i=0;i<12;i++){float a=float(i)*2.39996+f;vec2 o=vec2(cos(a),sin(a))*sqrt((float(i)+.5)/12.)*.045;float z=unpackRGBAToDepth(texture2D(m,c.xy+o)),d=c.z+dot(o,e)-z;if(d>.0015){t+=d;u+=1.;}}
+if(u<.5)return 1.;
+float g=t/u*uY,y=clamp(g*.4,.014,.045);
+for(int i=0;i<24;i++){float a=float(i)*2.39996+f;vec2 o=vec2(cos(a),sin(a))*sqrt((float(i)+.5)/24.)*y;l+=step(c.z+dot(o,e)-.0015,unpackRGBAToDepth(texture2D(m,c.xy+o)));}
+return mix(1.,l/24.,.68*smoothstep(0.,.13,g));}
+#endif`;
+mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
+  s.fragmentShader=s.fragmentShader.replace('#include <shadowmap_pars_fragment>','#include <shadowmap_pars_fragment>\n'+GOLGE)
+    .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap\[ i \], .*?, (directionalLightShadow\.shadowBias), .*?, (vDirectionalShadowCoord\[ i \]) \)/,'yumGolge( directionalShadowMap[ i ], $1, $2 )'));
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;attribute float boya;varying float vB;attribute vec2 doku;varying vec2 vD;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vB=boya;vD=doku;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
+varying vec3 vP;varying float vB;varying vec2 vD;uniform float uP;uniform vec3 uA[${NR}];uniform int uN;uniform float uR;uniform vec3 uC;uniform float uG;uniform float uF;
+float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
+float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
+float seg(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/max(dot(d,d),1e-4),0.,1.));}`)
+  .replace('#include <color_fragment>',`#include <color_fragment>
+float lifD=0.;   // doku.x: 0 kemik, 1 bağ (doku.y = liflere dik konum, mm; yazılmamışsa kemik)
+if(vD.x>.5){if(vD.x<1.5){float w=fwidth(vD.y);vec2 u=vec2(vP.y,vP.x+vP.z)*.05;lifD=(ns(vec3(vD.y*2.1,u))-.5)*(1.-smoothstep(.25,.7,w))+(ns(vec3(vD.y*5.,u+4.))-.5)*.5*(1.-smoothstep(.1,.32,w));diffuseColor.rgb*=1.+lifD*.55;}}
+else if(uG>0.){vec3 y=vP*uF;float a=ns(y*.09+7.)-.5,b=ns(y*vec3(1.1,.35,1.1))-.5,c=ns(y*.31+3.)-.5;
+diffuseColor.rgb*=1.+uG*(b*.6+c*.9+a*.8);diffuseColor.rgb*=mix(vec3(1.),vec3(1.035,1.,.93),clamp(a*2.+.4,0.,1.));}
+if(uN>0){float k=length(vP-uA[0]);for(int i=0;i<${NR-1};i++){if(i+1<uN)k=min(k,seg(vP,uA[i],uA[i+1]));}
+diffuseColor.rgb=mix(diffuseColor.rgb,uP>1.5?uC*(.3+.85*dot(diffuseColor.rgb,vec3(.3,.5,.2))/.5):diffuseColor.rgb*uC*1.9+uC*.12,vB*(uP>1.5?.92:uP>0.?.62:.8*(1.-smoothstep(uR-.9,uR+.5,k))));}`)
+  /* kemik yüzeyinin ince pürüzü: yalnız ışığı etkiler (delik ya da çizgi gibi görünecek kadar derin değil), uzaktan bakınca kendiliğinden söner */
+  .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
+if(uG>0.&&vD.x<.5){vec3 y=vP*uF,sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float w=length(fwidth(y));
+float h=((ns(y*vec3(1.5,.55,1.5))-.5)*.30*(1.-smoothstep(.25,.7,w))+(ns(y*vec3(3.6,1.6,3.6)+5.)-.5)*.10*(1.-smoothstep(.1,.3,w))+(ns(y*.5+9.)-.5)*.5)/uF*.26;
+vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-g);}`)};
+/* saydam kemik: içerideki bağ görünsün; kenarda belirgin, ortada cam gibi */
+const cam_=new THREE.MeshStandardMaterial({color:lin('#dfeae6'),roughness:.5,transparent:true,depthWrite:false});
+cam_.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>','#include <output_fragment>\ngl_FragColor.a=mix(.07,.62,pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.));')};
+const hemi=new THREE.HemisphereLight(0xfff6e6,0x2c5a63,.44);scene.add(hemi);
+const key=new THREE.DirectionalLight(0xfff3de,1.12),rim=new THREE.DirectionalLight(0x9fd8e0,.35),on1=new THREE.DirectionalLight(0xfff3de,0);   // on1: önden zayıf dolgu, alttan bakışta karanlık yüz lekeli kalmasın
+key.position.set(-1.1,1,.62);rim.position.set(1,.2,-.6);on1.position.set(0,.15,1);cam.add(on1,on1.target,key,rim,key.target,rim.target);scene.add(cam);
+if(gl){gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap}
+key.shadow.mapSize.set(2048,2048);
+/* puruzsuz kemikte yumuşak dolgu + gerçek gölge; diğerlerinde eski ışık aynen kalır */
+function isik(iyi,R,uf){const a=R*1.05,c=key.shadow.camera;key.castShadow=iyi;U.uG.value=iyi?.09:0;U.uF.value=uf||Math.min(3,Math.sqrt(240/R));mat.roughness=iyi?.5:.62;
+  hemi.intensity=iyi?.4:.44;hemi.groundColor.set(iyi?0x4d5a55:0x2c5a63);key.intensity=iyi?1.14:1.12;on1.intensity=iyi?.3:0;rim.intensity=iyi?.75:.35;
+  key.position.set(-1.1,1,.62);key.target.position.set(0,0,0);
+  if(iyi){Object.assign(c,{left:-a,right:a,top:a,bottom:-a,near:1,far:R*4});c.updateProjectionMatrix();key.shadow.bias=-.0006;key.shadow.normalBias=R*.004;U.uY.value=(R*4-1)/(2*a)}}
+/* gölge kamerası kemiği izlesin: ışık kameraya bağlı, yönü sabit, hedefi kemiğin merkezi */
+const golgeYer=()=>{if(!key.castShadow)return;cam.updateMatrixWorld();const c=cam.worldToLocal(V3(B.C));key.target.position.copy(c);key.position.set(-1.1,1,.62).normalize().multiplyScalar((B.Rg||B.R)*2).add(c)};
+let mesh=null,hayal=null,dots=null,dg,dp,dk;
+const dm=new THREE.ShaderMaterial({transparent:true,uniforms:{d:{value:1},z:{value:5}},
+  vertexShader:`attribute float k;attribute float e;attribute vec3 n;varying float K;uniform float d;uniform float z;void main(){K=k;vec4 m=modelViewMatrix*vec4(position,1.);float f=dot(normalize(normalMatrix*n),-normalize(m.xyz));m.xyz*=1.-z/length(m.xyz);gl_Position=projectionMatrix*m;gl_PointSize=(k>1.5?20.:k>.5?13.:0.)*d;if(k<.5||f<e)gl_Position=vec4(2.,2.,2.,1.);}`,
+  fragmentShader:`varying float K;void main(){float r=length(gl_PointCoord-.5)*2.,w=fwidth(r);vec3 c=mix(vec3(1.,.333,.25),vec3(.99,.97,.92),smoothstep(.62-w,.62,r));gl_FragColor=vec4(c,1.-smoothstep(1.-w*1.5,1.,r));}`,extensions:{derivatives:true}});
+
+/* gölge: her köşeden 32 yöne kısa ışın, kemik yüzeyinin dokulu ızgarasında (kaba ortam gölgesi) */
+function golge(pos,nor,idx,box,N=56,n=pos.length/3){
+  const mn=box.min,sz=box.getSize(new THREE.Vector3()),c=Math.max(sz.x,sz.y,sz.z)/(N-4),o=mn.clone().subScalar(2*c),G=new Uint8Array(N*N*N);
+  const mark=(x,y,z)=>{const i=(x-o.x)/c|0,j=(y-o.y)/c|0,k=(z-o.z)/c|0;if(i>=0&&j>=0&&k>=0&&i<N&&j<N&&k<N)G[(i*N+j)*N+k]=1};
+  for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,b=idx[t+1]*3,d=idx[t+2]*3;
+    for(const [u,v] of [[1,0],[0,1],[0,0],[.5,.5],[.5,0],[0,.5],[.33,.33]]){const w=1-u-v;mark(pos[a]*w+pos[b]*u+pos[d]*v,pos[a+1]*w+pos[b+1]*u+pos[d+1]*v,pos[a+2]*w+pos[b+2]*u+pos[d+2]*v)}}
+  const D=[];for(let i=0;i<32;i++){const y=1-(i+.5)/16,r=Math.sqrt(Math.max(0,1-y*y)),f=i*2.39996;D.push([Math.cos(f)*r,y,Math.sin(f)*r])}
+  const ao=new Float32Array(n),L=Math.max(sz.x,sz.y,sz.z)*.16,steps=Math.ceil(L/c);
+  for(let v=0;v<n;v++){const px=pos[v*3],py=pos[v*3+1],pz=pos[v*3+2],nx=nor[v*3],ny=nor[v*3+1],nz=nor[v*3+2];let vis=0,tot=0;
+    for(const d of D){const cs=d[0]*nx+d[1]*ny+d[2]*nz;if(cs<=.08)continue;tot+=cs;let hit=0;
+      for(let s=2;s<=steps;s++){const t=s*c,i=(px+nx*c*.9+d[0]*t-o.x)/c|0,j=(py+ny*c*.9+d[1]*t-o.y)/c|0,k=(pz+nz*c*.9+d[2]*t-o.z)/c|0;
+        if(i<0||j<0||k<0||i>=N||j>=N||k>=N)break;if(G[(i*N+j)*N+k]){hit=1-s/steps*.6;break}}
+      vis+=cs*(1-hit)}
+    ao[v]=tot?vis/tot:1}
+  return ao}
+
+/* Loop inceltmesi: her üçgen 4'e bölünür, köşeler komşularına göre yumuşatılır; eski köşelerin sırası korunur */
+function incelt(P,I){
+  const n=P.length/3,E=new Map,ea=[],eb=[],o1=[],o2=[],say=[],T=new Uint32Array(I.length);
+  for(let t=0;t<I.length;t+=3)for(let j=0;j<3;j++){const a=I[t+j],b=I[t+(j+1)%3],o=I[t+(j+2)%3],k=a<b?a*n+b:b*n+a;let e=E.get(k);
+    if(e===undefined){e=ea.length;E.set(k,e);ea.push(a);eb.push(b);o1.push(o);o2.push(o);say.push(1)}else{o2[e]=o;say[e]++}T[t+j]=e}
+  const m=ea.length,out=new Float32Array((n+m)*3),S=new Float64Array(n*3),D=new Uint16Array(n),kenar=new Uint8Array(n);
+  for(let e=0;e<m;e++){const a=ea[e],b=eb[e];D[a]++;D[b]++;if(say[e]!==2)kenar[a]=kenar[b]=1;
+    for(let c=0;c<3;c++){const x=P[a*3+c],y=P[b*3+c];S[a*3+c]+=y;S[b*3+c]+=x;out[(n+e)*3+c]=say[e]===2?.375*(x+y)+.125*(P[o1[e]*3+c]+P[o2[e]*3+c]):(x+y)/2}}
+  for(let v=0;v<n;v++){const d=D[v],w=.375+.25*Math.cos(2*Math.PI/d),q=kenar[v]||!d?0:.625-w*w;for(let c=0;c<3;c++)out[v*3+c]=P[v*3+c]*(1-q)+(d?S[v*3+c]/d*q:0)}
+  const J=new Uint32Array(I.length*4);for(let t=0,k=0;t<I.length;t+=3){const a=I[t],b=I[t+1],c=I[t+2],x=n+T[t],y=n+T[t+1],z=n+T[t+2];for(const v of[a,x,z,x,b,y,z,y,c,x,y,z])J[k++]=v}
+  return{P:out,I:J,ea,eb,n}}
+/* görünen yüzey: aynı yerdeki köşeleri birleştir, üçgen sayısı EN_UCGEN'i aşmadan en çok 3 kez incelt (sık modelde hiç), gölgeyi bir önceki düzeyde hesapla ve yay */
+const EN_UCGEN=262144,YAY=.0045;
+function puruzsuz(P0,I0,K0,R){
+  const M=new Map,yer=new Uint32Array(P0.length/3),W=[],kk=[];for(let i=0;i<yer.length;i++){const k=P0[i*3]+','+P0[i*3+1]+','+P0[i*3+2];let v=M.get(k);if(v===undefined){v=W.length/3;M.set(k,v);W.push(P0[i*3],P0[i*3+1],P0[i*3+2]);kk.push(K0?K0[i]:0)}yer[i]=v}
+  const J=[];for(let t=0;t<I0.length;t+=3){const a=yer[I0[t]],b=yer[I0[t+1]],c=yer[I0[t+2]];if(a!==b&&b!==c&&a!==c)J.push(a,b,c)}
+  /* kıkırdak değeri de aynı turlarla yayılır */
+  const orta=(k,e)=>{const o=new Float32Array(e.n+e.ea.length);o.set(k);for(let i=0;i<e.ea.length;i++)o[e.n+i]=(k[e.ea[i]]+k[e.eb[i]])/2;return o};
+  let a={P:Float32Array.from(W),I:Uint32Array.from(J)},b={...a,ea:[],eb:[],n:W.length/3},kik=K0?Float32Array.from(kk):null;
+  for(let i=0;i<3&&b.I.length/3*4<=EN_UCGEN;i++){a=b;b=incelt(a.P,a.I);if(kik)kik=orta(kik,b)}
+  const geo=new THREE.BufferGeometry();
+  geo.setAttribute('position',new THREE.BufferAttribute(b.P,3));geo.setIndex(new THREE.BufferAttribute(b.I,1));geo.computeVertexNormals();geo.computeBoundingBox();
+  let ao=golge(b.P,geo.attributes.normal.array,b.I,geo.boundingBox,140,b.n);
+  for(let k=0;k<3;k++){const s=Float32Array.from(ao),d=new Float32Array(b.n).fill(1);for(let e=0;e<a.I.length;e+=3)for(let j=0;j<3;j++){const x=a.I[e+j],y=a.I[e+(j+1)%3];s[x]+=ao[y];d[x]++;s[y]+=ao[x];d[y]++}ao=s.map((v,i)=>v/d[i])}
+  const tum=new Float32Array(b.P.length/3);tum.set(ao);for(let e=0;e<b.ea.length;e++)tum[b.n+e]=(ao[b.ea[e]]+ao[b.eb[e]])/2;
+  /* kabartı: çukurlar (+) koyulaşır, sırtlar (-) aydınlanır; birkaç kez yayılır ki leke yapmasın */
+  const nr=geo.attributes.normal.array,V=b.P.length/3,K=new Float32Array(V),sy=new Uint16Array(V),X=b.I,yay=(A,f)=>{const s=new Float32Array(V);for(let e=0;e<X.length;e+=3)for(let j=0;j<3;j++)f(s,X[e+j],X[e+(j+1)%3],A);return s};
+  for(const v of X)sy[v]++;
+  let kab=yay(K,(s,x,y)=>{const i=x*3,j=y*3,dx=b.P[j]-b.P[i],dy=b.P[j+1]-b.P[i+1],dz=b.P[j+2]-b.P[i+2];s[x]+=(dx*nr[i]+dy*nr[i+1]+dz*nr[i+2])/Math.max(1e-6,dx*dx+dy*dy+dz*dz)/sy[x]});
+  /* yayma turu ağın sıklığına göre: her kemikte kemiğin boyuna oranla aynı genişlikte yumuşar */
+  let kn=0;for(let e=0;e<X.length;e+=3){const i=X[e]*3,j=X[e+1]*3;kn+=Math.hypot(b.P[i]-b.P[j],b.P[i+1]-b.P[j+1],b.P[i+2]-b.P[j+2])}
+  const tur=Math.max(4,Math.min(30,Math.round(6*(YAY/(kn/(X.length/3)/R))**2)));
+  for(let k=0;k<tur;k++){const g=yay(kab,(s,x,y,A)=>{s[x]+=A[y]/sy[x]});kab=kab.map((v,i)=>(v+g[i])/2)}
+  return{geo,ao:tum,kab,kik}}
+
+/* ışın: kemiğe ilk çarpma uzaklığı */
+let pos,idx,gidx,vurT=-1;                           // gidx: şu an görünen üçgenler; vurT: hit'in çarptığı üçgen
+function hit(o,d){let best=1e9;vurT=-1;for(let i=0;i<gidx.length;i+=3){const a=gidx[i]*3,b=gidx[i+1]*3,c=gidx[i+2]*3,
+  ax=pos[a],ay=pos[a+1],az=pos[a+2],ux=pos[b]-ax,uy=pos[b+1]-ay,uz=pos[b+2]-az,vx=pos[c]-ax,vy=pos[c+1]-ay,vz=pos[c+2]-az,
+  px=d.y*vz-d.z*vy,py=d.z*vx-d.x*vz,pz=d.x*vy-d.y*vx,det=ux*px+uy*py+uz*pz;if(det<1e-9&&det>-1e-9)continue;
+  const sx=o.x-ax,sy=o.y-ay,sz=o.z-az,u=(sx*px+sy*py+sz*pz)/det;if(u<0||u>1)continue;
+  const qx=sy*uz-sz*uy,qy=sz*ux-sx*uz,qz=sx*uy-sy*ux,v=(d.x*qx+d.y*qy+d.z*qz)/det;if(v<0||u+v>1)continue;
+  const t=(vx*qx+vy*qy+vz*qz)/det;if(t>0&&t<best){best=t;vurT=i}}return best}
+/* ince kemikte (scapula) öbür yüzün noktası kemiğin içinden görünmesin: nokta kameraya bakmıyorsa gizle */
+const yuz=p=>esY&&esY.q===p||bakan(p)>p.esik;
+const sees=a=>{const t=V3(a),d=t.clone().sub(cam.position),L=d.length();return hit(cam.position,d.divideScalar(L))>L-B.k*5};
+const toScreen=a=>{const v=V3(a).project(cam);return{x:(v.x+1)/2*stage.clientWidth,y:(1-v.y)/2*stage.clientHeight}};
+const segD=(p,a,b)=>{const d=b.clone().sub(a),t=Math.max(0,Math.min(1,p.clone().sub(a).dot(d)/Math.max(d.lengthSq(),1e-4)));return p.distanceTo(a.clone().addScaledVector(d,t))};
+const cizD=(p,r)=>{let m=p.distanceTo(r[0]);for(let i=1;i<r.length;i++)m=Math.min(m,segD(p,r[i-1],r[i]));return m};
+/* çok parçalı kemik: köşelerin parça numarası (c_es.py ile aynı sıra) ve bir noktanın parçası (en yakın üçgen) */
+function bolumle(P,I,bol){const n=P.length/3,M=new Map,f=new Int32Array(n),bul=x=>{while(f[x]!==x)x=f[x]=f[f[x]];return x};
+  for(let i=0;i<n;i++){const k=P[i*3]+','+P[i*3+1]+','+P[i*3+2],v=M.get(k);if(v===undefined){M.set(k,i);f[i]=i}else f[i]=v}
+  for(let t=0;t<I.length;t+=3){const a=bul(I[t]);f[bul(I[t+1])]=a;f[bul(I[t+2])]=a}
+  const no=new Map,c=new Uint8Array(n);for(let i=0;i<n;i++){const k=bul(i);if(!no.has(k))no.set(k,no.size);c[i]=no.get(k)}
+  let say=no.size;const uz=(i,q)=>(P[i*3]-q[0])**2+(P[i*3+1]-q[1])**2+(P[i*3+2]-q[2])**2;
+  for(const [k,a,b] of bol||[]){for(let i=0;i<n;i++)if(c[i]===k&&uz(i,b)<uz(i,a))c[i]=say;say++}
+  c.say=say;return c}
+const TR=new THREE.Triangle(),YK=new THREE.Vector3();
+function ucgen(p){if(p.uc!==undefined)return p.uc;let m=1e18,k=0;
+  for(let t=0;t<idx.length;t+=3){const a=idx[t]*3,x=pos[a]-p.x,y=pos[a+1]-p.y,z=pos[a+2]-p.z;if(x*x+y*y+z*z>m+2*B.kenar*Math.sqrt(m)+B.kenar*B.kenar)continue;   // köşesi çok uzak üçgeni atla
+    TR.a.fromArray(pos,a);TR.b.fromArray(pos,idx[t+1]*3);TR.c.fromArray(pos,idx[t+2]*3);TR.closestPointToPoint(p,YK);const d=YK.distanceToSquared(p);if(d<m){m=d;k=t}}
+  return p.uc=k}
+const parcaNo=p=>p.pn??B.par[idx[ucgen(p)]];
+/* yüzeyin baktığı yön (en yakın üçgenin köşelerinden) */
+const yonu=p=>{if(!p.yn){const t=ucgen(p);p.yn=new THREE.Vector3();for(let j=0;j<3;j++){const i=idx[t+j]*3;p.yn.x+=B.nor[i];p.yn.y+=B.nor[i+1];p.yn.z+=B.nor[i+2]}}return p.yn};
+const YON=new WeakMap,cizYon=a=>{let v=YON.get(a);if(!v)YON.set(a,v=yonu(V3(a)));return v};
+/* tekYuz: dokunulan yüzey, bölgenin oraya en yakın yerine ters mi bakıyor */
+const ters=(p,l)=>{let m=1e18,a=l[0];for(const b of l){const d=(b[0]-p.x)**2+(b[1]-p.y)**2+(b[2]-p.z)**2;if(d<m){m=d;a=b}}return yonu(p).dot(cizYon(a))<0};
+/* terimin yerleri: kendi örneği + eş yerler */
+const yerler=q=>{const t=CHK()[q.id]?.p;return[t?{l:[t],c:null}:{l:q.reg,c:q.yer},...q.es]};
+function yerD(p,q){let e={d:1e9,i:0};yerler(q).forEach((y,i)=>{const d=cizD(p,y.l.map(V3))+(y.c&&!y.c.has(parcaNo(p))||q.ty&&ters(p,y.l)?1e4:0);if(d<e.d)e={d,i,y}});return e}
+const regD=(p,q)=>q.pc&&!q.pc.has(parcaNo(p))?1e4+cizD(p,q.reg.map(V3)):q.pc?cizD(p,q.reg.map(V3)):yerD(p,q).d;
+const kapsar=(p,q,d=regD(p,q))=>q.pc?q.pc.has(parcaNo(p)):d<=q.r+1;
+const esYeri=(p,q)=>{if(!q||q.pc||!q.es.length)return null;const e=yerD(p,q);return e.i&&e.d<1e4?{q,n:p.toArray(),l:e.y.l,c:e.y.c}:null};
+const icinde=(dis,ic)=>((B.m.ic||{})[dis.id]||[]).map(String).includes(ic.id);
+/* o, i'yi içine alan daha büyük yapı mı */
+const disi=(o,i)=>o!==i&&(icinde(o,i)||!!o.pc&&(i.pc?i.pc.size<o.pc.size&&[...i.pc].every(c=>o.pc.has(c)):true));
+/* dokunulan yer hangi yapı: merkezine oranla en içinde kaldığı bölge (içteki yapı daha yakınsa dıştaki elenir), yoksa en yakını */
+const enIc=p=>{const t=B.P.find(q=>p.distanceTo(V3(CHK()[q.id]?.p||q.p))<.05);if(t)return t;   // işaretli noktanın kendisi
+  const a=B.P.map(q=>({q,d:regD(p,q)})),k=a.filter(e=>kapsar(p,e.q,e.d));
+  return(k.filter(e=>!k.some(i=>i.d<=e.d&&disi(e.q,i.q)&&!disi(i.q,e.q))).sort((x,y)=>x.d/x.q.r-y.d/y.q.r)[0]||a.sort((x,y)=>(x.d-x.q.r)-(y.d-y.q.r))[0]).q};
+const esi=(k,q)=>(B.m[k]||[]).filter(c=>c.map(String).includes(q.id)).map(c=>B.byId[c.map(String).find(i=>i!==q.id)]).filter(Boolean);   // liste.json çiftindeki diğer terim
+const bakan=q=>V3(q.d).dot(cam.position.clone().sub(V3(spot(q))).normalize());
+const whatIs=p=>{if(B.eklem)return parcaTerim(parcaNo(p));let q=enIc(p);for(const e of esi('yakin',q))if(regD(p,e)<regD(p,q))q=e;for(const c of B.m.yuzler||[]){const i=c.slice(0,2).map(String).indexOf(q.id);if(i<0)continue;const e=B.byId[c[1-i]];
+  if(c[2]?V3(c[2]).dot(cam.position.clone().sub(p))>0===(i===1):bakan(e)>bakan(q))q=e}return q};
+/* deliğin boşluğundan geçen ışın: [{q terim, y yer, n kenarda dokunulmuş sayılan nokta, r}]; t: kemiğe ilk değdiği uzaklık */
+const DEL=new WeakMap,delikBil=l=>{let k=DEL.get(l);if(!k){const L=l.map(V3),c=L.reduce((a,b)=>a.add(b),new THREE.Vector3).divideScalar(L.length),r=L.reduce((a,b)=>a+b.distanceTo(c),0)/L.length,n=new THREE.Vector3();
+  if(L.length>4)L.forEach((a,i)=>n.add(a.clone().sub(c).cross(L[(i+1)%L.length].clone().sub(c))));DEL.set(l,k={c,r,n:n.normalize()})}return k};
+function delikte(o,d,t){const R=[];for(const q of B.P)if(q.dl&&!CHK()[q.id]?.p)yerler(q).forEach(y=>{if(y.l.length<2)return;const k=delikBil(y.l),s=k.c.clone().sub(o).dot(d);
+  if(t>s&&(!k.n.lengthSq()||Math.abs(k.n.dot(d))>.35)&&o.clone().addScaledVector(d,s).distanceTo(k.c)<k.r)R.push({q,y,r:k.r,n:V3(y.l.reduce((a,b)=>V3(a).distanceTo(o)<V3(b).distanceTo(o)?a:b))})});
+  return R.map(e=>{for(const c of B.m.yuzler||[]){const i=c.slice(0,2).map(String).indexOf(e.q.id);if(i>=0&&c[2]&&V3(c[2]).dot(d)<0===(i===1))return null}return e}).filter(Boolean).sort((a,b)=>a.r-b.r)}
+
+const ctl=new THREE.OrbitControls(cam,cv);Object.assign(ctl,{enableDamping:!still,dampingFactor:.12,rotateSpeed:.85});
+let dirty=true,anim=null,timer;ctl.addEventListener('change',()=>dirty=true);ctl.addEventListener('start',()=>anim=null);
+/* kemiğin tamamını sığdıran uzaklık */
+const fitD=()=>{const a=stage.clientWidth/Math.max(1,stage.clientHeight),vf=14*Math.PI/180,hf=Math.atan(Math.tan(vf)*a);return B.R/Math.sin(Math.min(vf,hf))*(B.m.puruzsuz?1.03:.92)};
+function fly(dir,target,dist){const a=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target)),b=new THREE.Spherical().setFromVector3(V3(dir));
+  let dt=b.theta-a.theta;dt=((dt+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI;
+  anim={a,b,dt,dist,f:ctl.target.clone(),t:V3(target),s:performance.now(),n:still?1:650}}
+const viewAll=d=>fly(d,B.C,fitD());
+function look(p){if(B.eklem){if(p.bos)return viewAll(B.VIEWS[0][1]);const u=Math.min(fitD()*1.6,fitD()*Math.max(.62,p.boy*1.25/B.R));return fly(p.d,V3(B.C).lerp(V3(p.orta),.75).toArray(),u)}
+  const s=spot(p);if(p.r>=B.R*.5)return viewAll(p.d);const c=V3(s).lerp(V3([B.C[0],s[1],B.C[2]]),.3);
+  fly(p.d,c.toArray(),Math.min(fitD(),(275*B.k+p.r*5+1.3*p.reg.reduce((s,a,i,r)=>i?s+Math.hypot(a[0]-r[i-1][0],a[1]-r[i-1][1],a[2]-r[i-1][2]):0,0))*Math.max(1,1/(stage.clientWidth/stage.clientHeight))))}
+function tick(now){requestAnimationFrame(tick);if(!B)return;
+  if(anim){const k=Math.min(1,(now-anim.s)/anim.n),e=k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2,m=(x,y)=>x+(y-x)*Math.max(0,e);
+    ctl.target.copy(anim.f).lerp(anim.t,Math.max(0,e));cam.position.setFromSpherical(new THREE.Spherical(m(anim.a.radius,anim.dist),m(anim.a.phi,anim.b.phi),anim.a.theta+anim.dt*Math.max(0,e))).add(ctl.target);
+    cam.lookAt(ctl.target);dirty=true;if(k>=1){anim=null;ctl.update()}}else ctl.update();
+  if(dirty&&gl){dirty=false;golgeYer();gl.render(scene,cam);stage.classList.add('moving');clearTimeout(timer);timer=setTimeout(layout,110)}}
+
+/* ---------- kemik yükleme ---------- */
+let LISTE=[],yuk=0;
+const bekle=()=>{$('#wait').hidden=false;$('#wait').textContent='Yükleniyor…';$('#labels').innerHTML='';$('#lines').innerHTML='';$('#panel').innerHTML='';$('#kat').hidden=true;$('#kose').hidden=true};
+const temizle=()=>{if(mesh){scene.remove(mesh);mesh.geometry.dispose()}if(hayal){scene.remove(hayal);hayal.geometry.dispose();hayal=null}};
+const golgeBagla=()=>{mesh.onBeforeRender=()=>U.uS.value.getNormalMatrix(new THREE.Matrix4().multiplyMatrices(key.shadow.matrix,cam.matrixWorld))};
+const adi=m=>m.ad+(m.taraf?' ('+m.taraf+')':''),yonu3=m=>({on:V3(m.yon?.on||[0,0,1]).normalize(),med:V3(m.yon?.medial||[1,0,0]).normalize()});
+const bakislar=m=>{const y=m.yon||{},{on,med}=yonu3(m),up=new THREE.Vector3(0,1,0);return m.gorunum||[['Ön',on],['Arka',on.clone().negate()],...(y.medial?[['Medial',med],['Lateral',med.clone().negate()]]:[['Sağ',med.clone().negate()],['Sol',med]]),['Üst',up.clone().addScaledVector(on,.001)],['Alt',up.clone().negate().addScaledVector(on,.001)]].map(v=>[v[0],v[1].toArray()])};
+async function loadBone(id){const no=++yuk;                    // yükleme sürerken başka kemik seçilirse eskisi yarıda bırakılır
+  const m=LISTE.find(x=>x.id===id);if(m.eklem)return eklemYukle(m,no);const kl=m.klasor||id;B=null;
+ sel=null;Q=null;moving=false;esY=null;
+  bekle();
+  const [T,N,buf,E]=await Promise.all([getir(kl+'/terimler.json'),getir(kl+'/noktalar.json'),glb(kl,m.model),m.es?getir(kl+'/es.json'):null]);
+  const g=await new Promise((ok,hata)=>new THREE.GLTFLoader().parse(buf,'',ok,hata));
+  if(no!==yuk)return;
+  /* tek geometri, dünya koordinatında */
+  const parts=[];g.scene.updateMatrixWorld(true);g.scene.traverse(o=>{if(o.isMesh){const q=o.geometry.clone();q.applyMatrix4(o.matrixWorld);parts.push(q)}});
+  let np=0;parts.forEach(q=>np+=q.attributes.position.count);
+  pos=new Float32Array(np*3);const I=[];let off=0;
+  for(const q of parts){pos.set(q.attributes.position.array,off*3);const ix=q.index?q.index.array:[...Array(q.attributes.position.count).keys()];for(const v of ix)I.push(v+off);off+=q.attributes.position.count}
+  idx=gidx=np>65535?Uint32Array.from(I):Uint16Array.from(I);
+  const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(pos,3));geo.setIndex(new THREE.BufferAttribute(idx,1));geo.computeVertexNormals();
+  const nor=geo.attributes.normal.array;geo.computeBoundingBox();const box=geo.boundingBox,sz=box.getSize(new THREE.Vector3()),C=box.getCenter(new THREE.Vector3());
+  const kd=parts.length===1&&parts[0].attributes._kikirdak,ince=m.puruzsuz?puruzsuz(pos,idx,kd?kd.array:null,sz.length()/2):null,ao=ince?ince.ao:golge(pos,nor,idx,box),col=new Float32Array(ao.length*3),gor=ince?ince.geo:geo;
+  for(let i=0;i<ao.length;i++){const h=ince?Math.max(-1,Math.min(1,ince.kab[i]*6.5*sz.length()/480)):0,a=Math.max(0,Math.min(1.12,Math.pow(ao[i],ince?1.35:1.6)*(1-h*(h>0?.72:.3)))),kk=ince&&ince.kik?Math.max(0,Math.min(1,(ince.kik[i]-.3)/.4)):0,c=deep.clone().lerp(kk?ivory.clone().lerp(kikirdak,kk):ivory,Math.min(1,a*1.05)).multiplyScalar(.45+.55*a);col.set([c.r,c.g,c.b],i*3)}
+  gor.setAttribute('color',new THREE.BufferAttribute(col,3));
+  const par=E&&bolumle(pos,idx,E.bol),gpar=par&&(ince?bolumle(gor.attributes.position.array,gor.index.array,E.bol):par);
+  if(par&&(par.say!==E.parcaSayisi||gpar.say!==par.say))throw new Error('es.json modelle uyuşmuyor');
+  gor.setAttribute('boya',new THREE.BufferAttribute(new Float32Array(ao.length).fill(1),1));
+  temizle();mesh=new THREE.Mesh(gor,mat);mesh.castShadow=mesh.receiveShadow=!!ince;
+  golgeBagla();scene.add(mesh);
+  const R=sz.length()/2,k=R/240;isik(!!ince,R);enCok=ince?3:2;boyut();                     // k: femura göre ölçek (demo sabitleri femur içindi)
+  const {on,med}=yonu3(m);
+  /* noktanın bakış yönü: 6 mm çevresindeki yüzey normali + eksenden dışarı */
+  const nrm=pt=>{const n=new THREE.Vector3();let say=0,en=1e18,ei=0;for(let i=0;i<pos.length/3;i++){const dx=pos[i*3]-pt[0],dy=pos[i*3+1]-pt[1],dz=pos[i*3+2]-pt[2],d=dx*dx+dy*dy+dz*dz;if(d<36*k*k){n.x+=nor[i*3];n.y+=nor[i*3+1];n.z+=nor[i*3+2];say++}if(d<en){en=d;ei=i}}
+    if(!say)n.set(nor[ei*3],nor[ei*3+1],nor[ei*3+2]);n.normalize();const out=new THREE.Vector3(pt[0]-C.x,0,pt[2]-C.z).normalize();return n.multiplyScalar(1).addScaledVector(out,.35).add(on.clone().multiplyScalar(.15)).normalize()};
+  const tb={};T.terimler.forEach(t=>tb[t.id]=t);
+  const GROUPS=[...new Set(T.terimler.map(t=>t.bolum))];
+  const P=N.noktalar.filter(n=>tb[n.id]).map(n=>{const t=tb[n.id],b=n.bolge||{},reg=E&&E.reg[n.id]?E.reg[n.id]:Array.isArray(b.cizgi)&&b.cizgi.length?b.cizgi.slice(0,NR):[n.nokta];
+    return{ty:(m.tekYuz||[]).includes(n.id),dl:(m.delik||[]).includes(n.id),id:String(n.id),la:t.latince,tr:t.checklist||t.ingilizce||'',ek:t.kaynak==='ek',gun:t.eklendi||'',dy:t.dayanak||'',info:t.turkce,g:GROUPS.indexOf(t.bolum),net:n.guven!=='yaklaşık',sup:!!n.supheli,p:n.nokta,reg,r:E&&E.r[n.id]||b.yaricap_mm||(5*Math.max(1,k)),yer:E?new Set(E.yer[n.id]):null,pc:E&&E.parca[n.id]?new Set(E.parca[n.id]):null,es:E?(E.es[n.id]||[]).map(e=>({l:e.l,c:new Set(e.c)})):[],d:(m.bak||{})[n.id]?V3(m.bak[n.id]).normalize().toArray():nrm(n.nokta).toArray(),on:1,esik:(m.bak||{})[n.id]?0:-.5,yak:(m.yaklasik||{})[n.id]||''}});
+    let kenar=0;for(let t=0;t<idx.length;t+=3)for(const [a,b] of[[0,1],[0,2]]){const i=idx[t+a]*3,j=idx[t+b]*3;kenar=Math.max(kenar,Math.hypot(pos[i]-pos[j],pos[i+1]-pos[j+1],pos[i+2]-pos[j+2]))}
+  B={id,ad:adi(m),m,ekle:T.kaynaklar||[],nor,par,gpar,kenar,tumG:gor.index,suz:'',P,LIST:P,byId:Object.fromEntries(P.map(p=>[p.id,p])),GROUPS,C:C.toArray(),R,k,sz,on,med,
+    VIEWS:bakislar(m)};
+  sahneKur()}
+/* kemik ya da eklem hazır: noktalar, kamera, düğmeler */
+function sahneKur(){const {P,k,R}=B;$('#kat').hidden=!B.eklem;$('main').classList.toggle('ekl',!!B.eklem);boyut();
+  /* noktalar: kameraya biraz yaklaştırılır, böylece yüzeye gömülmez ama kemiğin arkasında gizlenir */
+  if(dots){scene.remove(dots);dg.dispose()}
+  dg=new THREE.BufferGeometry();dp=new Float32Array(P.length*3);dk=new Float32Array(P.length);
+  dg.setAttribute('position',new THREE.BufferAttribute(dp,3));dg.setAttribute('k',new THREE.BufferAttribute(dk,1));dg.setAttribute('n',new THREE.BufferAttribute(new Float32Array(P.flatMap(p=>p.d)),3));
+  dg.setAttribute('e',new THREE.BufferAttribute(new Float32Array(P.map(p=>p.esik)),1));
+  dots=new THREE.Points(dg,dm);dots.frustumCulled=false;dots.renderOrder=2;scene.add(dots);dm.uniforms.z.value=5*k;
+  Object.assign(ctl,{minDistance:170*k,maxDistance:R*7});cam.near=Math.max(1,k*2);cam.far=R*20;cam.updateProjectionMatrix();
+  $('#views').innerHTML=B.VIEWS.map((v,i)=>`<button data-i="${i}">${v[0]}</button>`).join('');
+  $('#wait').hidden=true;S.bone=B.id;save();
+  ctl.target.set(...B.C);cam.position.copy(V3(B.C)).add(V3(B.VIEWS[0][1]).normalize().multiplyScalar(fitD()));ctl.update();
+  go(S.mode in{learn:1,name:1,find:1,check:1}?S.mode:'learn');
+}
+
+/* ---------- eklem yükleme ----------
+   sayfa.glb: her parça ayrı (konum 16 bit, normal 8 bit, hazır gölge); hepsi tek ağda birleşir, parça numarası par'da durur. */
+const KATMAN=[['kapsul','Kapsül',['kapsul']],['bag','Bağlar',['bag','zar']],['kikirdak','',['labrum','disk','menisk']],['kese','Keseler',['bursa','yag']],['kas','Kaslar',['kas','kiris','kilif']],['damar','Damar ve sinir',['damar','sinir']]];
+const TURAD={kemik:'Kemik',yuz:'Eklem yüzü',kapsul:'Kapsül',bag:'Bağ',zar:'Zar',labrum:'Labrum',disk:'Disk',menisk:'Menisküs',bursa:'Kese (bursa)',yag:'Yağ yastığı',kas:'Kas',kiris:'Kiriş',kilif:'Kiriş kılıfı',damar:'Damar',sinir:'Sinir',kemikcik:'Kemikçik'};
+const KEMIKSI=['kemik','yuz','kemikcik'],katmani=t=>(KATMAN.find(k=>k[2].includes(t))||[])[0];
+/* bağların rengi terim terim değişir (yan yana duranlar ayrılsın); kırmızı yalnız seçilen yapınındır */
+const BAGR=['#d9a02f','#4f9f97','#8f7fc4','#a9b04a','#5b8fc7','#c98a5e','#7fb673','#b98bb0','#c9b25c','#5fa7b8'].map(lin);
+const RENK={kapsul:'#d8bf94',zar:'#c5b48c',labrum:'#a8cfd6',disk:'#93bccb',menisk:'#93bccb',bursa:'#8fd0e2',yag:'#ecd58a',kas:'#a8685c',kiris:'#e4dcc8',kilif:'#b8cfc4',damar:'#c4524a',sinir:'#e8cf52'};
+let KEMIKAD={};
+const kemikAdi=a=>{const [k,z]=a.split(' yuz '),q=k.replace(/\.[rl]$/,''),e=KEMIKAD[q],par=q.match(/^(Proximal|Middle|Distal) phalanx of (\w+) finger of (hand|foot)/),mt=q.match(/^(\w+) (metatarsal|metacarpal) bone/),kb=q.match(/^(Costal cartilage of )?(\w+) rib/i),S={first:'I',second:'II',third:'III',fourth:'IV',fifth:'V',sixth:'VI',seventh:'VII'},r=x=>S[x.toLowerCase()]||x;
+  const ad=e?e[0]:par?`Phalanx ${{Proximal:'proximalis',Middle:'media',Distal:'distalis'}[par[1]]} ${r(par[2])}`:mt?`Os ${mt[2]==='metatarsal'?'metatarsale':'metacarpi'} ${r(mt[1])}`:kb?`${kb[1]?'Cartilago costalis':'Costa'} ${r(kb[2])}`:/^Vertebra /.test(q)?q.replace('Vertebra','Vertebra'):q;
+  const git=e?e[1]:par||mt?((par?par[3]:mt[2]==='metatarsal'?'foot':'hand')==='foot'?'ossa-pedis':'ossa-manus'):kb&&!kb[1]?'costae':/^Vertebra C/.test(q)?'vertebrae-cervicales':/^Vertebra T/.test(q)?'vertebrae-thoracicae':/^Vertebra L/.test(q)?'vertebrae-lumbales':null;
+  return{ad:ad+(/\.l$/.test(k)?' (sol)':''),yuz:!!z,git:LISTE.some(m=>m.id===git&&m.hazir)?git:null}};
+async function eklemYukle(m,no){B=null;sel=null;Q=null;moving=false;esY=null;bekle();
+  const [T,buf]=await Promise.all([getir(m.id+'/terimler.json','','eklemler/'),glb(m.id,'sayfa','eklemler/')]);if(no!==yuk)return;
+  const dv=new DataView(buf),jn=dv.getUint32(12,true),G=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jn))),bas=28+jn,X=G.asset.extras,V=G.nodes.length;
+  const dz=(i,Tp,n)=>{const v=G.bufferViews[G.accessors[i].bufferView];return new Tp(buf.slice(bas+v.byteOffset,bas+v.byteOffset+v.byteLength),0,n)};
+  let np=0,ni=0;const D=G.nodes.map((d,i)=>{const a=G.meshes[d.mesh].primitives[0],p={i,ad:d.extras.parca,tur:d.extras.tur,sematik:!!d.extras.sematik,o:np,io:ni,n:G.accessors[a.attributes.POSITION].count,m:G.accessors[a.indices].count,a,d};np+=p.n;ni+=p.m;return p}),adNo=Object.fromEntries(D.map(p=>[p.ad,p.i]));
+  /* terimler: parça adları + kasın kirişi; listede olmayan kapsül de dokununca adını söylesin */
+  const tl=[...T.terimler,...X.ek.map(e=>({...e,turkce:'Eklemi çepeçevre saran torba; eklem boşluğunu kapatır, bağların çoğu onu dıştan güçlendirir.',bolum:'Ek bilgi (listede yok)',kaynak:'ek',tur:'kapsul',dayanak:'Z-Anatomy',eklendi:T.terimler[0]?.eklendi}))];
+  const pcs=t=>new Set((t.parca||[]).flatMap(a=>[a,a+' kiris']).filter(a=>a in adNo).map(a=>adNo[a])),renk=D.map(p=>KEMIKSI.includes(p.tur)?null:RENK[p.tur]?lin(RENK[p.tur]):BAGR[0]);
+  let bn=0;tl.forEach(t=>{const c=[...pcs(t)].filter(i=>D[i].tur==='bag'&&!D[i].r);if(c.length){c.forEach(i=>{D[i].r=1;renk[i]=BAGR[bn%BAGR.length]});bn++}});
+  pos=new Float32Array(np*3);idx=new Uint32Array(ni);const nor=new Float32Array(np*3),col=new Float32Array(np*3),doku=new Float32Array(np*2),par=new Uint8Array(np),c=new THREE.Color();
+  for(const p of D){const a=p.a.attributes,P=dz(a.POSITION,Int16Array),N=dz(a.NORMAL,Int8Array),A=new Uint8Array(N.buffer),I=dz(p.a.indices,Uint16Array,p.m),[tx,ty,tz]=p.d.translation,s=p.d.scale[0],kem=KEMIKSI.includes(p.tur),ana=p.tur==='yuz'?ivory.clone().lerp(kikirdak,.75):kem?ivory:renk[p.i],bg=p.tur==='bag'||p.tur==='zar'||p.tur==='kapsul';
+    for(let i=0;i<p.n;i++){const j=p.o+i,h=A[i*4+3]/255*1.12;pos[j*3]=P[i*4]*s+tx;pos[j*3+1]=P[i*4+1]*s+ty;pos[j*3+2]=P[i*4+2]*s+tz;for(let q=0;q<3;q++)nor[j*3+q]=N[i*4+q]/127;
+      if(kem)c.copy(deep).lerp(ana,Math.min(1,h*1.05)).multiplyScalar(.45+.55*h);else c.copy(ana).multiplyScalar(.5+.5*Math.min(1,h));col[j*3]=c.r;col[j*3+1]=c.g;col[j*3+2]=c.b;
+      doku[j*2]=kem?0:bg?1:2;doku[j*2+1]=P[i*4+3]/200;par[j]=p.i}
+    for(let i=0;i<p.m;i++)idx[p.io+i]=I[i]+p.o}
+  const geo=new THREE.BufferGeometry(),ek=(ad,a,n)=>geo.setAttribute(ad,new THREE.BufferAttribute(a,n));ek('position',pos,3);ek('normal',nor,3);ek('color',col,3);ek('doku',doku,2);ek('boya',new Float32Array(np).fill(1),1);geo.setIndex(new THREE.BufferAttribute(idx,1));gidx=idx;
+  temizle();mesh=new THREE.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;golgeBagla();scene.add(mesh);
+  const hg=new THREE.BufferGeometry();hg.setAttribute('position',geo.attributes.position);hg.setAttribute('normal',geo.attributes.normal);hayal=new THREE.Mesh(hg,cam_);hayal.frustumCulled=false;hayal.visible=false;hayal.renderOrder=1;scene.add(hayal);
+  const C=X.odak.c,R=X.odak.r*1.35,k=R/240,Rg=R*1.7,{on,med}=yonu3(m);isik(true,Rg,1.35);enCok=3;boyut();
+  const bol=[...new Set(tl.map(t=>t.bolum))].sort((a,b)=>/^Ek bilgi/.test(a)-/^Ek bilgi/.test(b));
+  const LIST=tl.map(t=>{const g=X.terim[t.id],pc=pcs(t),bos=!pc.size||!g,w=(t.parca||[]).map(a=>adNo[a]).filter(i=>i!==undefined),kt=new THREE.Box3,v=new THREE.Vector3;
+    for(const i of pc)for(let j=D[i].o;j<D[i].o+D[i].n;j+=3)kt.expandByPoint(v.fromArray(pos,j*3));
+    const orta=bos?C:kt.getCenter(v).toArray(),boy=bos?R:Math.min(g.r,R*1.5);
+    return{id:String(t.id),la:t.latince,tr:t.checklist&&t.checklist!==t.latince?t.checklist:'',ek:t.kaynak==='ek',gun:t.eklendi||'',dy:t.dayanak||'',info:t.turkce,g:bol.indexOf(t.bolum),net:true,sup:false,yak:'',tur:t.tur,not_:t.not||'',bos,sem:w.some(i=>D[i].sematik),
+      adlar:w.length>1&&t.parca_ad?t.parca.map(a=>[adNo[a],t.parca_ad[a]]).filter(e=>e[1]):[],p:bos?C:g.nokta,reg:bos?[]:[g.nokta],r:bos?0:boy,boy,orta:g&&g.r>R*1.5?g.nokta:orta,pc:bos?null:pc,yer:null,es:[],ty:false,dl:false,on:1,esik:-.35,d:bos?on.toArray():V3(g.yon).normalize().toArray(),
+      gizle:new Set(bos?[]:g.gizle.map(a=>adNo[a])),saydam:!bos&&g.saydam}}).sort((a,b)=>a.g-b.g);
+  const P=LIST.filter(p=>!p.bos),kat={kemik:false};KATMAN.forEach(([a])=>kat[a]=X.acik.includes(a));
+  B={id:m.id,ad:adi(m),m:{...m,puruzsuz:true},eklem:T,D,kat,elle:new Set,gizli:new Set((m.gizli||[]).map(a=>adNo[a])),dokun:null,ekle:T.kaynaklar||[],nor,par,gpar:par,kenar:5,tumG:null,suz:'-',P,LIST,byId:Object.fromEntries(LIST.map(p=>[p.id,p])),GROUPS:bol,C,R,Rg,k,sz:new THREE.Vector3(R,R*2,R),on,med,VIEWS:bakislar(m)};
+  sahneKur()}
+/* dokunulan parça hangi terim: sorulan terimde varsa o, yoksa en dar kapsamlısı (listedeki önce) */
+const parcaTerim=n=>{const a=B.P.filter(q=>q.pc.has(n)),c=Q&&Q.cur;return a.includes(c)?c:a.sort((x,y)=>x.pc.size-y.pc.size||x.ek-y.ek)[0]||null};
+const kemikBilgi=n=>{const p=B.D[n];return p&&KEMIKSI.includes(p.tur)?kemikAdi(p.ad):{ad:p?p.ad.replace(/\.r$/,''):''}};
+const odakT=()=>hot()||(S.mode==='find'&&Q&&Q.cur)||null;
+/* şu an görünen parçalar: açık katmanlar + seçilen yapı; seçilenin önünü kapatanlar çekilir (düğmeye elle basılan katmana karışılmaz) */
+function gorunur(){const h=odakT(),sorulu=S.mode==='find'&&Q&&Q.cur&&!Q.done,adaylar=new Set(sorulu?SOR().flatMap(q=>[...q.pc]):[]),s=new Set,hc=h&&h.pc||new Set,hk=new Set([...hc].map(i=>katmani(B.D[i].tur)));
+  const say=!!(h&&h.saydam&&!B.elle.has('kemik')||B.kat.kemik),dr={kemik:say};
+  for(const p of B.D){const k=katmani(p.tur);let v;if(KEMIKSI.includes(p.tur))v=!say||hc.has(p.i)&&!sorulu;
+    else{v=B.kat[k]&&!B.gizli.has(p.i)||sorulu&&hk.has(k);
+      if(h&&h.gizle.has(p.i)&&!B.elle.has(k)&&!(sorulu&&adaylar.has(p.i)))v=false;   // İşaretle'de sorulabilecek yapılar gizlenmez, yoksa cevap belli olur
+      if(v)dr[k]=true;
+      if(hc.has(p.i))v=true}
+    if(v)s.add(p.i)}
+  B.dr=dr;B.acik=s;return s}
+const acikta=p=>[...p.pc].some(i=>B.acik.has(i));
+function eklemSuz(){const c=gorunur(),key=[...c].join()+B.dr.kemik;if(key!==B.suz){B.suz=key;const al=f=>{const L=B.D.filter(f),o=new Uint32Array(L.reduce((a,p)=>a+p.m,0));let n=0;for(const p of L){o.set(idx.subarray(p.io,p.io+p.m),n);n+=p.m}return o};
+    gidx=al(p=>c.has(p.i));mesh.geometry.setIndex(new THREE.BufferAttribute(gidx,1));const h=al(p=>KEMIKSI.includes(p.tur)&&!c.has(p.i));hayal.visible=!!h.length;hayal.geometry.setIndex(new THREE.BufferAttribute(h,1))}
+  const var_=new Set(B.D.map(p=>katmani(p.tur))),ad=k=>{const t=new Set(B.D.map(p=>p.tur));return ['labrum','menisk','disk'].filter(x=>t.has(x)).map(x=>({labrum:'Labrum',menisk:'Menisküs',disk:'Disk'})[x]).join(', ')};
+  $('#kat').innerHTML=KATMAN.filter(k=>var_.has(k[0])).map(k=>`<button data-k="${k[0]}" aria-pressed="${!!B.dr[k[0]]}">${k[1]||ad()}</button>`).join('')+`<button data-k="kemik" aria-pressed="${!!B.dr.kemik}">Saydam kemik</button>`;
+  return c}
+$('#kat').onclick=e=>{const b=e.target.closest('button');if(!b||!B||!B.eklem)return;const k=b.dataset.k,x=$('#kat').scrollLeft,v=!B.dr[k];B.elle.add(k);B.kat[k]=v;paint();$('#kat').scrollLeft=x;$(`#kat [data-k=${k}]`).focus({preventScroll:true})};
+/* sınavda sorulanlar */
+const SOR=()=>{const v=B.LIST.filter(p=>!p.bos),l=v.filter(p=>!p.ek);return S.ekSor||!l.length?v:l};
+
+/* ---------- hangi noktalar ve bölge görünür ---------- */
+/* Öğren'de noktalar gizlenebilir: isimler de gider, yalnız seçilen yapı görünür */
+const sade=()=>S.mode==='learn'&&!noktalar;
+const live=()=>sade()?[]:S.mode==='learn'||S.mode==='check'?B.LIST:Q&&Q.cur&&(S.mode==='name'||Q.done)?[Q.cur]:[];
+const hot=()=>S.mode==='name'||S.mode==='find'?(Q&&Q.cur&&(S.mode==='name'||Q.done)?Q.cur:null):sel;
+/* çok parçalı kemikte vurgu yalnız terimin parçasına düşer (bitişik kemiğe taşmaz) */
+function boya(h,c,l){const ty=h&&h.ty&&l.length;if(!h||!B.gpar&&!ty&&!B.tyb)return;B.tyb=ty;   // tekYuz: ince kemiğin öbür yüzü boyanmaz
+  const a=mesh.geometry.attributes.boya,A=a.array,P=mesh.geometry.attributes.position.array,n=mesh.geometry.attributes.normal.array,Y=ty?l.map(cizYon):[];
+  for(let i=0;i<A.length;i++){let v=!c||!B.gpar||c.has(B.gpar[i])?1:0;
+    if(v&&ty){const j=i*3;let m=1e18,k=0;for(let q=0;q<l.length;q++){const x=(l[q][0]-P[j])**2+(l[q][1]-P[j+1])**2+(l[q][2]-P[j+2])**2;if(x<m){m=x;k=q}}if(Y[k].x*n[j]+Y[k].y*n[j+1]+Y[k].z*n[j+2]<0)v=0}
+    A[i]=v}
+  a.needsUpdate=true}
+/* yalniz: tek parçayı göster, öbürlerini gizle (gölgeleri ve dokunmaları da) */
+const parcaOrta=t=>{const c=t.pc||t.yer,b=new THREE.Box3,v=new THREE.Vector3;for(let i=0;i<B.par.length;i++)if(c.has(B.par[i]))b.expandByPoint(v.fromArray(pos,i*3));return b.getCenter(v).toArray()};
+let ayirK=null;                                     // kelime kartından açılan, komşularının kapattığı küçük kemik tek başına görünür
+const tek=()=>{if(ayirK&&ayirK===sel)return ayirK.pc||ayirK.yer;const h=hot()||(S.mode==='find'&&Q&&Q.cur)||null;return h&&(B.m.yalniz||[]).map(String).includes(h.id)?h.yer:null};
+function suz(c){const k=c?[...c].join():'';if(!B.par||k===B.suz)return;B.suz=k;
+  const al=(X,no)=>{const o=[];for(let i=0;i<X.length;i+=3)if(c.has(no[X[i]]))o.push(X[i],X[i+1],X[i+2]);return Uint32Array.from(o)};
+  gidx=c?al(idx,B.par):idx;mesh.geometry.setIndex(c?new THREE.BufferAttribute(al(B.tumG.array,B.gpar),1):B.tumG)}
+function paint(){if(!B)return;const t=B.eklem?eklemSuz():tek();if(!B.eklem)suz(t);const L=live().filter(p=>B.eklem?!p.bos&&acikta(p):!t||t.has(parcaNo(V3(p.p)))),h=hot();B.P.forEach((p,i)=>{dp.set(spot(p),i*3);dk[i]=p===h?2:L.includes(p)?1:0;dg.attributes.e.array[i]=esY&&esY.q===p?-2:p.esik});dg.attributes.e.needsUpdate=true;
+  dg.attributes.position.needsUpdate=dg.attributes.k.needsUpdate=true;
+  const ey=esY&&esY.q===h?esY:null,tasindi=h&&CHK()[h.id]?.p,r=ey?ey.l:h?(tasindi?[tasindi]:h.reg):[];boya(h,ey?ey.c:tasindi?null:h&&(h.pc||h.yer),r);U.uP.value=h&&h.pc&&!tasindi?B.eklem?2:1:0;U.uN.value=r.length;r.forEach((a,i)=>U.uA.value[i].set(...a));U.uR.value=h?h.r:1;
+  $('#names').hidden=sade()||S.mode!=='learn'&&S.mode!=='check';$('#dots').hidden=S.mode!=='learn';$('#dots').textContent=noktalar?'Noktaları gizle':'Noktaları göster';$('#dots').setAttribute('aria-pressed',noktalar);$('#names').textContent=names?'İsimleri gizle':'İsimleri göster';$('#names').setAttribute('aria-pressed',names);dirty=true}
+
+/* ---------- isim etiketleri (çizgili) ---------- */
+const yatay=()=>{if(B.sz.x<B.sz.y*1.5)return false;const x=[-1,1].map(i=>toScreen([B.C[0]+i*B.sz.x/2,B.C[1],B.C[2]]).x);return Math.abs(x[1]-x[0])>stage.clientWidth*.45};
+function layout(){if(!B)return;const box=$('#labels'),svg=$('#lines'),W=stage.clientWidth,H=stage.clientHeight,h=hot(),quiz=S.mode==='name'||S.mode==='find';
+  let L=quiz?(Q&&Q.done&&Q.cur?[Q.cur]:[]):h?[h]:names&&!sade()?B.LIST:[];L=L.filter(p=>!p.bos&&(!B.eklem||acikta(p))&&sees(spot(p))&&yuz(p));
+  const it=L.map(p=>({p,...toScreen(spot(p))})).filter(e=>e.x>0&&e.x<W&&e.y>0&&e.y<H);
+  const sm=!quiz&&!h&&S.mode==='learn'?simgeler():{};
+  box.innerHTML=it.map(e=>{const c=sm[e.p.id];return`<button data-id="${esc(e.p.id)}" tabindex="-1"${c?' class="kr"':''}>${c?`<img src="${RES(c.resim)}" alt="${esc(c.tr)}">`:''}<span>${esc(e.p.la)}${e.p.yak?' (yaklaşık)':''}</span></button>`}).join('');
+  const el=[...box.children];it.forEach((e,i)=>{e.el=el[i]});let out='';
+  const put=(e,x,y,lx)=>{e.el.style.left=x+'px';e.el.style.top=y+'px';out+=`<line x1="${lx}" y1="${y+e.h/2}" x2="${e.x}" y2="${e.y}"/>`};
+  if(h&&it[0]){const e=it[0];e.el.className='sel';e.w=e.el.offsetWidth;e.h=e.el.offsetHeight;const x=Math.max(8,Math.min(W-e.w-8,e.x+34)),top=8;let y=e.y-64;if(y<top)y=e.y+38;put(e,x,y,Math.max(x,Math.min(x+e.w,e.x)))}
+  else if(it.length&&yatay()){   /* yatay uzun kemik (clavicula): etiketler yana sığmaz, üstte ve altta ikişer sıra */
+    const ys=it.map(e=>e.y),ust=Math.min(...ys)-26,alt=Math.max(...ys)+26;it.sort((a,b)=>a.x-b.x);it.forEach(e=>{e.w=e.el.offsetWidth;e.h=e.el.offsetHeight});
+    for(const s of[0,1]){const g=it.filter((e,i)=>i%2===s);const top=[0,1].reduce((a,t)=>{const h=g.filter((e,i)=>i%2===t).map(e=>e.h);return h.length?a+Math.max(...h)+10:a},-10);
+      let y=s?Math.min(alt,H-6-top):Math.max(ust,40+top);   // iki sıra da sahnede kalsın
+      for(const t of[0,1]){const r=g.filter((e,i)=>i%2===t);if(!r.length)continue;const h=Math.max(...r.map(e=>e.h));
+        let x=6;r.forEach(e=>{e.t=Math.max(x,e.x-e.w/2);x=e.t+e.w+6});let b=W-6;[...r].reverse().forEach(e=>{e.t=Math.max(6,Math.min(e.t,b-e.w));b=e.t-6});
+        r.forEach(e=>{const Y=s?y:y-e.h;e.el.style.left=e.t+'px';e.el.style.top=Y+'px';out+=`<line x1="${Math.max(e.t+8,Math.min(e.t+e.w-8,e.x))}" y1="${s?Y:Y+e.h}" x2="${e.x}" y2="${e.y}"/>`});y+=(s?1:-1)*(h+10)}}}
+  else if(it.length){const c=[...Array(9)].map((_,i)=>toScreen([B.C[0],B.C[1]+(i-4)/8*B.sz.y,B.C[2]]).x),mid=c.reduce((a,b)=>a+b)/9,xs=it.map(e=>e.x),lo=Math.min(...xs),hi=Math.max(...xs);
+    for(const s of[-1,1]){let g=it.filter(e=>s<0?e.x<mid:e.x>=mid).sort((a,b)=>a.y-b.y);g.forEach(e=>{e.el.className=(s<0?'l':'r')+(sm[e.p.id]?' kr':'');e.w=e.el.offsetWidth;e.h=e.el.offsetHeight});
+      /* sığmayan etiketler: eşit aralıkla seyrelt (hepsi listede ve dokununca görünür) */
+      const cap=Math.max(3,Math.floor((H-52)/((g.reduce((a,e)=>a+e.h,0)/Math.max(1,g.length))+5)));
+      if(g.length>cap){const keep=new Set([...Array(cap).keys()].map(i=>Math.round(i*(g.length-1)/(cap-1))));g=g.filter((e,i)=>{if(keep.has(i))return true;e.el.remove();return false})}
+      let y=46;g.forEach(e=>{e.t=Math.max(y,e.y-e.h/2);y=e.t+e.h+5});let b=H-6;[...g].reverse().forEach(e=>{e.t=Math.min(e.t,b-e.h);b=e.t-5});
+      g.forEach(e=>{const gap=W>620?58:22;if(s<0){const x=Math.max(6,lo-gap-e.w);put(e,x,e.t,x+e.w)}else{const x=Math.min(W-e.w-6,hi+gap);put(e,x,e.t,x)}})}}
+  svg.innerHTML=out;koseKoy();stage.classList.remove('moving')}
+$('#labels').onclick=e=>{const b=e.target.closest('button');if(b&&(S.mode==='learn'||S.mode==='check'))pick(B.byId[b.dataset.id])};
+
+/* ---------- dokunma ---------- */
+let down=null;const pts=new Set;
+cv.addEventListener('pointerdown',e=>{pts.add(e.pointerId);down=pts.size===1?{x:e.clientX,y:e.clientY,t:e.timeStamp}:null});
+const lift=e=>pts.delete(e.pointerId);cv.addEventListener('pointercancel',lift);
+cv.addEventListener('pointerup',e=>{lift(e);if(!B||!down||Math.hypot(e.clientX-down.x,e.clientY-down.y)>7||e.timeStamp-down.t>700)return;down=null;
+  const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,d=new THREE.Vector3(x/r.width*2-1,1-y/r.height*2,.5).unproject(cam).sub(cam.position).normalize(),t=hit(cam.position,d),v=t<1e8?cam.position.clone().addScaledVector(d,t):null;if(v&&B.eklem)v.pn=B.par[gidx[vurT]];tap(x,y,v,B.suz?[]:delikte(cam.position,d,t))});
+function tap(x,y,p,D=[]){
+  if(S.mode==='find'){const e=Q&&Q.cur&&!Q.done&&D.find(e=>e.q===Q.cur)||D.find(e=>icinde(Q.cur,e.q));if(e){esY=e.q!==Q.cur||e.y.l===e.q.reg?null:{q:e.q,n:e.n.toArray(),l:e.y.l,c:e.y.c};finish(true,{msg:''});if(!esY)look(Q.cur);return}
+    if(p&&Q&&Q.cur&&!Q.done)answerFind(p);return}
+  if(S.mode==='name')return;
+  if(S.mode==='check'&&sel&&moving){if(p){const c=CHK()[sel.id]||(CHK()[sel.id]={});c.ok=0;c.p=p.toArray().map(v=>+v.toFixed(1));moving=false;save();paint();render()}return}
+  if(B.eklem&&p){const q=whatIs(p);if(q)return pick(q,false,null,parcaNo(p))}
+  const near=sade()?null:B.LIST.map(q=>({q,s:toScreen(spot(q))})).map(e=>({q:e.q,d:Math.hypot(e.s.x-x,e.s.y-y)})).filter(e=>e.d<24).sort((a,b)=>a.d-b.d).find(e=>sees(spot(e.q))&&yuz(e.q));
+  let q=near?near.q:p?whatIs(p):null;if(q&&sade()&&!(yuz(q)&&(q.pc||regD(p,q)<=q.r+12*B.k)||esYeri(p,q)&&regD(p,q)<=q.r+12*B.k))q=null;   // noktalar gizliyken uzaktaki ya da arka yüzdeki yapıyı söyleme
+  if(!near&&D.length&&!sade()&&S.mode==='learn'){const e=D[0];return pick(e.q,false,e.y.l===e.q.reg?null:{q:e.q,n:e.n.toArray(),l:e.y.l,c:e.y.c})}
+  pick(q,!!near||!p,near||!p||B.eklem||S.mode!=='learn'?null:esYeri(p,q),B.eklem&&p&&!q?parcaNo(p):null)}
+function pick(p,move=true,e=null,pn=null){if(B.eklem){B.elle.clear();B.dokun=pn}ayirK=null;$('#kose').hidden=true;buyut(null);sel=p;esY=e;moving=false;paint();render();$('#panel').scrollTop=0;if(p&&move)look(p)}
+cv.addEventListener('keydown',e=>{const k={ArrowLeft:[-.2,0],ArrowRight:[.2,0],ArrowUp:[0,-.2],ArrowDown:[0,.2]}[e.key];if(!k)return;e.preventDefault();anim=null;
+  const s=new THREE.Spherical().setFromVector3(cam.position.clone().sub(ctl.target));s.theta+=k[0];s.phi=Math.max(.02,Math.min(3.12,s.phi+k[1]));cam.position.setFromSpherical(s).add(ctl.target);dirty=true});
+
+/* ---------- sınav ---------- */
+const mix=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const norm=s=>String(s).toLocaleLowerCase('tr').replace(/ı/g,'i').normalize('NFD').replace(/[^a-z ]/g,'').replace(/\s+/g,' ').trim();
+const flat=s=>s.replace(/ /g,'');
+function lev(a,b){let r=[...Array(b.length+1).keys()];for(let i=1;i<=a.length;i++){let p=r[0];r[0]=i;for(let j=1;j<=b.length;j++){const t=r[j];r[j]=Math.min(r[j]+1,r[j-1]+1,p+(a[i-1]!==b[j-1]));p=t}}return r[b.length]}
+/* ---------- aralıklı tekrar (yalnız bu tarayıcıda; her kemikte aynı çalışır) ----------
+   Her terim × yön (name: adı ne, find: işaretle) için kutu 0–5 + gün. Hızlı doğru kutuyu 1 artırır, yavaş doğru tutar, yanlış sıfırlar; sonra 1, 3, 7, 14, 30 gün.
+   Sıra (Kaan, 22 Ara): önce genel tur, sorulacak her terim BİR kez; hiçbir terim, yanlış da olsa, hepsi sorulmadan ikinci kez gelmez. Sonra yalnız yanlışlar, doğru bilinene kadar.
+   Genel tur: hiç sorulmamışlar (checklist sırasıyla) + günü gelenler (gecikme × zayıflık); ikisi de yoksa hepsi, zayıftan başlayarak. Yarım kalan tur kayıtlı, kaldığı yerden sürer.
+   X yerine Y seçilirse ikisi eşleşir: sonraki sorularda biri diğerinin şıkkı olur. Şıklar aynı bölgeden, yakın yerden ve karıştırılanlardan. */
+const DAY=864e5,GUN=[1,1,3,7,14,30],TUR=12;
+const rnd=(a,b)=>a+(Math.random()*(b-a+1)|0);
+const yon=()=>S.mode==='find'?'find':'name';
+const SR=()=>(S.sr||(S.sr={}))[B.id]||(S.sr[B.id]={});        // 'id|yön' → {b kutu, due gün, n kaç kez, w kaç yanlış}
+const CF=()=>(S.cf||(S.cf={}))[B.id]||(S.cf[B.id]={});        // id → {karıştırılan id: kaç kez}
+const rec=(p,d=yon())=>SR()[p.id+'|'+d];
+const OT={},SES=()=>OT[B.id+'|'+yon()]||(OT[B.id+'|'+yon()]={son:[]}); // oturum: son sorulan üç terim
+const exam=()=>S.exam||'2027-01-15';
+const kalan=()=>Math.ceil((new Date(exam()+'T09:00')-Date.now())/DAY);
+const gap=b=>{let g=GUN[b];const L=kalan();if(S.sinav&&L>0)g=Math.min(g,Math.max(1,Math.floor(L/3)));return g*DAY};
+const seviye=p=>{const a=['name','find'].map(d=>rec(p,d)).filter(Boolean);return a.length?Math.min(...a.map(r=>r.b)):null};
+const zayif=p=>{const a=['name','find'].map(d=>rec(p,d)).filter(Boolean);if(!a.length)return 1e9;const w=a.reduce((t,r)=>t+r.w,0);return(w?0:100)+Math.min(...a.map(r=>r.b))*10-w};   // önce yanlış yapılanlar
+const enZayif=(n=5)=>SOR().filter(p=>seviye(p)!==null&&seviye(p)<5).sort((a,b)=>zayif(a)-zayif(b)).slice(0,n);
+function tasi(){const st=S.st&&S.st[B.id];if(!st||S.sr&&S.sr[B.id])return;const now=Date.now();   // eski "bildin / tekrar bak" kaydı
+  for(const id in st)if(B.byId[id])for(const d of['name','find'])SR()[id+'|'+d]={b:st[id]?1:0,due:now,n:1,w:st[id]?0:1};save()}
+/* genel tur kaydı: l planlanan, g sorulan (sırasıyla), y yanlış bekleyen */
+const GT=()=>S.gt||(S.gt={}),gkey=()=>B.id+'|'+yon();
+const ilkler=t=>SOR().filter(p=>!t.g.includes(p.id)&&(t.l.includes(p.id)||!rec(p))).sort((a,b)=>t.l.indexOf(a.id)-t.l.indexOf(b.id));   // bu turda daha sorulmamış
+const yanlislar=t=>{const v=SOR();return t.y.map(id=>v.find(p=>p.id===id)).filter(Boolean)};
+function gtur(){const k=gkey(),e=GT()[k];if(e&&(ilkler(e).length||yanlislar(e).length))return e;
+  const now=Date.now(),T=SOR(),sc=p=>{const r=rec(p);return((now-r.due)/gap(r.b)+1)*(6-r.b+Math.min(r.w,3))};
+  let l=[...T.filter(p=>!rec(p)),...T.filter(p=>rec(p)&&rec(p).due<=now).sort((a,b)=>sc(b)-sc(a))];
+  if(!l.length)l=[...T].sort((a,b)=>rec(a).b-rec(b).b||rec(a).due-rec(b).due);
+  return GT()[k]={l:l.map(p=>p.id),g:[],y:[]}}
+function siradaki(){const s=SES(),t=gtur(),a=ilkler(t);if(a.length)return a.find(p=>p!==Q.cur)||a[0];
+  const y=yanlislar(t),v=y.find(p=>!s.son.includes(p.id));if(v)return v;
+  /* az yanlış kaldıysa aynı 1–3 terim peş peşe dönmesin: araya en eski sorulan girer */
+  return t.g.map(id=>SOR().find(p=>p.id===id)).find(p=>p&&!y.includes(p)&&!s.son.includes(p.id))||y.find(p=>p!==Q.cur)||y[0]}
+function secenek(c){const cf=CF()[c.id]||{},SL=SOR().length<4?B.LIST.filter(p=>!p.bos):SOR(),can=SL.filter(p=>p!==c&&!esi('denk',c).includes(p)&&!(B.eklem&&[...p.pc].some(i=>c.pc.has(i)))),uz=p=>Math.hypot(p.p[0]-c.p[0],p.p[1]-c.p[1],p.p[2]-c.p[2]);
+  const es=can.filter(p=>cf[p.id]).sort((a,b)=>cf[b.id]-cf[a.id]).slice(0,2),geri=can.filter(p=>!es.includes(p));
+  const ayni=geri.filter(p=>p.g===c.g).sort((a,b)=>uz(a)-uz(b)),diger=geri.filter(p=>p.g!==c.g).sort((a,b)=>uz(a)-uz(b));
+  return mix([c,...[...es,...mix(ayni.slice(0,4)),...mix(diger.slice(0,4))].slice(0,3)])}
+function puanla(p,ok,ms,karis){const d=yon(),k=p.id+'|'+d,r=SR()[k]||{b:0,due:0,n:0,w:0},s=SES(),t=gtur(),now=Date.now(),
+    hizli=ms<(d==='find'||S.typed?15e3:8e3);
+  r.n++;s.son=[p.id,...s.son].slice(0,Math.min(3,SOR().length-1));
+  t.g=[...t.g.filter(i=>i!==p.id),p.id];t.y=t.y.filter(i=>i!==p.id);
+  if(!ok){r.b=0;r.w++;r.due=now;t.y.push(p.id)}
+  else if(r.due<=now){if(hizli)r.b=Math.min(5,r.b+1);r.due=now+gap(r.b)}   // günü gelmeden bilinen kutuyu değiştirmez
+  SR()[k]=r;
+  if(karis&&karis!==p){const a=CF()[p.id]||(CF()[p.id]={}),b=CF()[karis.id]||(CF()[karis.id]={});a[karis.id]=(a[karis.id]||0)+1;b[p.id]=(b[p.id]||0)+1}}
+/* tur: 12 soru (sona 3'ten az terim kalacaksa onlar da bu tura girer); yanlış turu, yanlışlar bitince biter */
+function start(){tasi();const t=gtur(),n=ilkler(t).length;Q={k:0,len:n?n<=TUR+3?n:TUR:Math.min(TUR,yanlislar(t).length),yt:!n,good:0,bad:[],cur:null};next()}
+function next(){esY=null;if(B.eklem)B.elle.clear();Q.cur=Q.k<Q.len?siradaki():null;Q.done=null;
+  if(Q.cur){Q.k++;Q.opts=secenek(Q.cur);Q.t0=performance.now()}
+  paint();render();$('#panel').scrollTop=0;if(Q.cur&&S.mode==='name')look(Q.cur);else viewAll(B.VIEWS[0][1]);if(S.typed&&S.mode==='name')$('#ans')?.focus({preventScroll:true})}
+function finish(ok,o={}){Q.done={ok,...o};puanla(Q.cur,ok,performance.now()-Q.t0,o.karis);const t=GT()[gkey()],n=ilkler(t).length,y=yanlislar(t).length;Q.oz={n,y,top:SOR().filter(p=>t.g.includes(p.id)).length+n};if(!n&&!y)Q.len=Q.k;else if(Q.yt)Q.len=Math.min(TUR,Q.k+y);ok?Q.good++:Q.bad.includes(Q.cur)||Q.bad.push(Q.cur);save();paint();render();$('#next')?.focus({preventScroll:true})}
+function answerFind(p){if(B.eklem){const c=Q.cur,n=parcaNo(p),w=whatIs(p),ok=c.pc.has(n);finish(ok,{msg:ok?'':`Dokunduğun yer: ${w?w.la:kemikBilgi(n).ad}.`,karis:!ok&&w&&SOR().includes(w)?w:null});return look(c)}
+  const c=Q.cur,d=regD(p,c),w=whatIs(p),cift=[...esi('yakin',c),...esi('yuzler',c)].includes(w),ok=w===c||icinde(c,w)||esi('denk',c).includes(w)||!!c.pc&&c.pc.has(parcaNo(p))||!cift&&d<=c.r*1.15+2*B.k;
+  esY=ok?esYeri(p,c):null;finish(ok,{msg:ok?'':disi(w,c)?'Dokunduğun yer bu yapının dışında kalıyor.':`Dokunduğun yer: ${w.la}.`,karis:ok||disi(w,c)?null:w});if(!esY)look(c)}
+/* yazarak: küçük yazım hatası kabul; notun İngilizce adı da kabul; son kelime (kemiğin adı) eksikse yarım */
+function answerType(){const raw=$('#ans').value,v=norm(raw);if(!v)return;const c=Q.cur,t=norm(c.la),tol=w=>w.length>9?2:1,
+  others=B.LIST.filter(p=>p!==c&&!p.bos),closer=(a,g,f)=>lev(a,g)<Math.min(...others.map(p=>lev(a,f(p)))),
+  near=(a,g,f)=>{const d=lev(a,g);return d===0||d<=tol(g)&&closer(a,g,f)},
+  ok=near(flat(v),flat(t),p=>flat(norm(p.la))),en=!ok&&c.tr&&near(flat(v),flat(norm(c.tr)),p=>flat(norm(p.tr||''))),
+  ws=t.split(' '),half=!ok&&!en&&ws.length>1&&near(flat(v),flat(ws.slice(0,-1).join(' ')),p=>flat(norm(p.la)));
+  const dk=!(ok||en)&&esi('denk',c).find(p=>near(flat(v),flat(norm(p.la)),q=>q===p?'':flat(norm(q.la))));if(dk)return finish(true,{typed:raw.trim(),msg:`Yazdığın ad da olur: ${dk.la}.`});
+  const kar=!(ok||en)&&others.find(p=>near(flat(v),flat(norm(p.la)),q=>q===p?'':flat(norm(q.la))));
+  finish(ok||en,{karis:kar&&SOR().includes(kar)?kar:null,typed:raw.trim(),near:ok&&flat(v)!==flat(t),msg:en?(c.ek?'İngilizce adını yazdın; Latincesi yukarıda.':'Notun İngilizce adını yazdın; Latincesi yukarıda.'):half?`Yapıyı bildin ama ad eksik: sonuna “${ws[ws.length-1]}” de gelecek.`:''})}
+
+/* ---------- panel ---------- */
+/* listede olmayan terimler: ne zaman, neye dayanarak eklendi */
+const gunYaz=g=>g?new Date(g+'T12:00').toLocaleDateString('tr',{day:'numeric',month:'long',year:'numeric'}):'';
+const ekYazi=p=>p.ek?`<p class="ek">Modül 1 listesinde yok.${p.gun?` Eklendi: ${gunYaz(p.gun)}.`:''}${p.dy?` Kaynak: ${esc(p.dy)}.`:''}</p>`:'';
+const ekSay=()=>B.LIST.filter(p=>p.ek).length,hepEk=()=>ekSay()===B.LIST.length;
+const kacTerim=()=>{const n=B.LIST.length,e=ekSay();return e===n?`${n} terim`:`Modül 1 notundaki ${n-e} terim${e?` ve listede olmayan ${e} terim`:''}`};
+const kemikEk=()=>hepEk()?`<p class="ek">Bu ${B.eklem?'eklem':'kemik'} Modül 1 terim listesinde yok. Terimler ${gunYaz(B.LIST[0].gun)} tarihinde kitap ve internet kaynaklarından eklendi; kaynaklar sayfanın altında.</p>`:'';
+const kaynakca=()=>B.ekle.length?` Listede olmayan terimlerin kaynakları: ${B.ekle.map(k=>`<a href="${esc(k.url)}">${esc(k.ad)}</a>`).join(', ')}.`:'';
+const FOOT=()=>B.eklem?`<footer>${hepEk()?'Bu eklem Modül 1 listesinde yok; terimler sonradan eklendi.':"Terimler Modül 1 anatomi notundandır (Ankara Tıp checklist'leri); “Ek bilgi” başlıklarındakiler listede yok, 22 Aralık 2026'da eklendi."}${kaynakca()} Latince adlar ve açıklamalar taslaktır; henüz bir tıp öğrencisi ya da hoca kontrol etmedi.<br>Eklem modeli: <a href="https://github.com/Z-Anatomy/The-blend">Z-Anatomy</a>, The libre 3D atlas of anatomy, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>; kemiklerin bir kısmı <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Parçalar seçildi, bağlara kalınlık verildi, renkler ve gölge sonradan eklendi; bu eklem dosyası da CC BY-SA 4.0 ile paylaşılır. Kelime kartlarındaki benzetme resimleri yapay zekâyla (FLUX.2 klein) üretildi.</footer>`:`<footer>${hepEk()?'Bu kemik Modül 1 listesinde yok; terimler sonradan eklendi.':"Terimler Modül 1 anatomi notundandır (Ankara Tıp checklist'leri)."}${kaynakca()} Latince karşılıklar ve nokta yerleri taslaktır; henüz bir tıp öğrencisi ya da hoca kontrol etmedi.<br>${esc(B.ad)} modeli: ${B.m.model==='femur-z'?'<a href="https://github.com/Z-Anatomy/The-blend">Z-Anatomy</a>, The libre 3D atlas of anatomy, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> (hizalandı, glb yapıldı; bu dosya da aynı lisansla paylaşılır). Kaynağı: ':''}<a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html">BodyParts3D</a>, © The Database Center for Life Science, <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Gölgelendirme ve işaretler sonradan eklendi. Kelime kartlarındaki benzetme resimleri yapay zekâyla (FLUX.2 klein) üretildi.</footer>`;
+/* eklem paneli parçaları */
+const TIPLER=()=>B.eklem.terimler.some(t=>t.tur==='tip'&&t.kaynak==='liste');
+const eklemUst=()=>B.eklem.eklem_tipi?`<p><b>Eklem tipi:</b> <i lang="la">${esc(B.eklem.eklem_tipi)}</i>${TIPLER()?'':' <span class="mut small">(listede yok)</span>'}</p>`:'';
+const ekSorKutu=()=>!hepEk()&&ekSay()?`<p class="row" style="align-items:center"><button class="b" id="eksor" aria-pressed="${!!S.ekSor}">Ek bilgiyi de sor${S.ekSor?': açık':''}</button><span class="small mut">${S.ekSor?'Sınavlar listede olmayanları da soruyor.':'Sınavlar yalnız listedeki terimleri soruyor.'}</span></p>`:'';
+const dokunKutu=()=>{if(!B.eklem||B.dokun==null||sel)return'';const k=kemikBilgi(B.dokun);return`<p class="nb">Dokunduğun: <b>${esc(k.ad)}</b>${k.yuz?', eklem yüzü':''}${k.git?` <button id="kemikgit" data-git="${esc(k.git)}" style="text-decoration:underline;padding:8px 4px">Kemik sayfasını aç</button>`:''}</p>`};
+const parcaBilgi=p=>!B.eklem?'':`${p.bos?'<p class="mut small">Bu madde bir yapı değil bilgi; modelde işaretli yeri yok, sınavda sorulmaz.</p>':`<p class="mut small">${esc(TURAD[p.tur]||'')}${p.saydam?'. Eklemin içinde: görünsün diye kemik saydamlaştı.':p.gizle.size?'. Önünü kapatan parçalar gizlendi.':''}</p>`}${p.adlar.length?`<p class="small">Parçaları: ${p.adlar.map(([i,a])=>i===B.dokun?`<b>${esc(a)}</b> (dokunduğun)`:esc(a)).join('; ')}</p>`:''}${p.sem?'<p class="nb">Şematik çizim: bu parça hazır modelde yoktu, tarife göre biz çizdik.</p>':''}${p.not_?`<p class="small mut">Model notu: ${esc(p.not_)}</p>`:''}`;
+const from=p=>B.eklem?parcaBilgi(p):p.yak?`<p class="nb">Yaklaşık yer: ${esc(p.yak)}</p>`:p.net?'':'<p class="mut small">Bu yapı 3D modelde silik; yeri komşu yapılara göre işaretlendi.</p>';
+const lists=f=>B.GROUPS.map((g,i)=>`<h3>${esc(g)}</h3><div class="list">${B.LIST.filter(p=>p.g===i).map(p=>`<button data-id="${esc(p.id)}"><b>${esc(p.la)}</b>${f(p)}</button>`).join('')}</div>`).join('');
+const known=()=>SOR().filter(p=>seviye(p)>=1).length;
+const prog=()=>`<div class="top"><span>${Q.yt?'Yanlış tekrarı':'Soru'} ${Q.k} / ${Q.len}</span><span>${Q.good} doğru</span></div><div class="bar"><i style="width:${(Q.k-(Q.done?0:1))/Q.len*100}%"></i></div>`;
+const zayifList=()=>{const z=enZayif();return z.length?`<h3>En zayıf ${z.length} terim</h3><div class="list">${z.map(p=>`<button data-go="${esc(p.id)}"><b>${esc(p.la)}</b><span>Seviye ${seviye(p)} / 5</span></button>`).join('')}</div>`:''};
+const rozet=p=>{const v=seviye(p);return v===null?'':v===0?(['name','find'].some(d=>(rec(p,d)||{}).w)?'<span class="bad">Tekrar bak</span>':'<span>Öğreniliyor</span>'):`<span class="${v>=3?'good':''}">Seviye ${v} / 5</span>`};
+const sinavKutu=()=>{const L=kalan();return L>0?`<p class="row" style="align-items:center"><button class="b" id="sinav" aria-pressed="${!!S.sinav}">Sınava kadar tekrar${S.sinav?': açık':''}</button><span class="small mut">Sınava ${L} gün. ${S.sinav?'Aralıklar sınava sığacak kadar kısa.':''}</span></p>`:''};
+const after=o=>`${o?'':`<p class="res ${Q.done.ok?'y':'n'}" role="status">${Q.done.ok?(Q.done.near?'Doğru, yazımı şöyle: '+esc(Q.cur.la):'Doğru'):esc(Q.cur.la)}</p>`}${Q.done.msg?`<p>${esc(Q.done.msg)}</p>`:''}${!Q.done.ok&&Q.done.typed?`<p>Senin yazdığın: ${esc(Q.done.typed)}</p>`:''}${Q.done.ok?'':`<p class="small mut">${Q.oz.n?'Bütün terimler bir kez sorulunca bu yine gelecek.':'Bu terim birazdan yine gelecek.'}</p>`}<p>${esc(Q.cur.info)}</p>${Q.cur.yak?from(Q.cur):''}${Q.cur.ek?ekYazi(Q.cur):Q.cur.tr?`<p class="mut small">Notta: ${esc(Q.cur.tr)}</p>`:''}<div class="row"><button class="b main" id="next">${Q.k<Q.len?'Sonraki soru':'Sonucu gör'}</button></div>${kartHtml(kartlari(Q.cur.la))}`;
+const endCard=()=>`<p class="mut" style="margin:0">Tur bitti</p><div class="big">${Q.good} / ${Q.len}</div>${Q.bad.length?'':'<p>Hepsi doğru.</p>'}<p class="small mut">${Q.oz.n?`${Q.oz.top} terimden ${Q.oz.top-Q.oz.n} tanesi soruldu, ${Q.oz.n} kaldı.${Q.oz.y?` Yanlış yaptığın ${Q.oz.y} terim, hepsi sorulunca yine gelecek.`:''}`:Q.oz.y?`Bütün terimler soruldu. Sırada yanlış yaptığın ${Q.oz.y} terim var.`:'Bütün terimler soruldu, yanlış kalmadı. Devam edersen yeni tur başlar.'}</p><div class="row"><button class="b main" id="fresh">${!Q.oz.n&&Q.oz.y?'Yanlışları sor':'Devam et'}</button></div>${zayifList()}`;
+const verdict=()=>Q.done.ok?'Doğru':'Yanlış';
+function render(){if(!B)return;const el=$('#panel'),m=S.mode;let h='',ask='';
+  document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-selected',b.dataset.m===m));
+  if(m==='learn'){
+    h=sel?`<h2>${esc(sel.la)}</h2>${sel.tr?`<div class="tr">${esc(sel.tr)}</div>`:''}<p>${esc(sel.info)}</p>${from(sel)}${ekYazi(sel)}${kartHtml(kartlari(sel.la),true)}<p class="mut small">${esc(B.GROUPS[sel.g])}</p><div class="row"><button class="b" id="prev">Önceki</button><button class="b" id="nxt">Sonraki</button><button class="b" id="all">${B.eklem?'Tüm eklem':'Tüm kemik'}</button></div>`
+      :`<h2>${esc(B.ad)}</h2><p>${kacTerim()}. ${B.eklem?'Eklemi çevir, bir yapıya dokun. Alttaki düğmeler kapsülü, bağları, kasları gösterip gizler.':'Kemiği çevir, bir noktaya dokun.'}</p>${dokunKutu()}${B.eklem?eklemUst():''}${kemikEk()}<div class="top" style="margin-top:14px"><span>${known()} / ${SOR().length} bildin</span></div><div class="bar" style="margin-bottom:0"><i style="width:${known()/SOR().length*100}%"></i></div><p class="small mut">Sınavlarda yanlış yaptığın terim bütün terimler bir kez sorulunca, bildiğin terim günler sonra tekrar sorulur. Kayıt yalnız bu tarayıcıda.</p>${kartHtml(kartlari(B.m.ad),true)}${serit()}${ekSorKutu()}${sinavKutu()}${zayifList()}`;
+    h+=lists(rozet)+FOOT()}
+  if(m==='name'){if(!Q.cur)h=endCard();else{ask=Q.done?verdict():B.eklem?'Kırmızı yapı hangisi?':'Kırmızı bölge neresi?';
+    h=prog()+(S.typed?`<form id="f"><label for="ans" style="font-weight:700">Latincesini yaz</label><input type="text" id="ans" autocomplete="off" autocapitalize="off" spellcheck="false" ${Q.done?'disabled':''} value="${Q.done?esc(Q.done.typed||''):''}">${Q.done?'':'<div class="row"><button class="b main">Kontrol et</button><button class="b" type="button" id="skip">Bilmiyorum</button></div>'}</form>`
+      :`<div class="opts">${Q.opts.filter(o=>!Q.done||o===Q.cur||o.id===Q.done.o).map(o=>`<button data-o="${esc(o.id)}" ${Q.done?'disabled':''} class="${Q.done?(o===Q.cur?'hit':o.id===Q.done.o?'miss':''):''}">${esc(o.la)}</button>`).join('')}</div>`)
+      +(Q.done?after(!S.typed):`<p style="margin-top:18px"><button class="b" id="typed">${S.typed?'Şıklı sor':'Yazarak cevapla'}</button></p>`)}}
+  if(m==='find'){if(!Q.cur)h=endCard();else{ask=Q.done?verdict():`<i>${esc(Q.cur.la)}</i> nerede?`;
+    h=prog()+(Q.done?after():`<h2>${esc(Q.cur.la)}</h2><p>${B.eklem?'Eklemi':'Kemiği'} çevir ve doğru ${B.eklem?'yapıya':'yere'} dokun. Çevirmek${B.eklem?', katman açıp kapamak':''} cevap sayılmaz.</p><div class="row"><button class="b" id="skip">Bilmiyorum</button></div>`)}}
+  if(m==='check'){const n=B.LIST.filter(p=>CHK()[p.id]&&'ok'in CHK()[p.id]).length,c=sel&&(CHK()[sel.id]||{}),ns=B.LIST.filter(p=>p.sup).length;
+    ask=moving?'Doğru yere dokun':'';
+    h=sel?`<h2>${esc(sel.la)}</h2>${sel.tr?`<div class="tr">${esc(sel.tr)}</div>`:''}<p>${esc(sel.info)}</p>${B.eklem?parcaBilgi(sel):''}${ekYazi(sel)}${sel.sup?'<p class="nb">Yapay zekâ kontrolü bu noktadan emin olamadı. Önce buna bak.</p>':''}<div class="row"><button class="b" id="yes" aria-pressed="${c.ok===1}">Yeri doğru</button><button class="b" id="no" aria-pressed="${c.ok===0}">Yeri yanlış</button></div>${c.p?'<p class="small">Nokta senin dokunduğun yere taşındı. <button id="undo" style="text-decoration:underline;padding:8px 0">Geri al</button></p>':''}${'ok'in c?'<p class="small" style="margin:4px 0 0"><button id="unmark" style="text-decoration:underline;padding:10px 0">Bu işareti kaldır</button></p>':''}<p><label for="note" class="small" style="font-weight:700">Terim veya bilgi notu</label><textarea id="note" rows="2" placeholder="Örn. bizde bu ad kullanılmıyor">${esc(c.note||'')}</textarea></p><div class="row"><button class="b main" id="cn">Sonraki</button><button class="b" id="cb">Listeye dön</button></div>`
+      :`<h2>${B.eklem?'Yapıları':'Noktaları'} kontrol et</h2><p>${B.eklem?'Tıp öğrencisi için: her yapının adı, yeri ve açıklaması doğru mu? Yanlışsa nota yaz':'Tıp öğrencisi için: her noktanın yeri ve adı doğru mu? Yanlışsa kemikte doğru yere dokunarak düzelt'}, sonra raporu kopyalayıp gönder.</p>${ns?`<p class="nb">${ns} nokta “önce buna bak” diye işaretli: yapay zekâ kontrolü bunlardan emin olamadı.</p>`:''}`;
+    h+=`<div class="top" style="margin-top:18px"><span>${n} / ${B.LIST.length} kontrol edildi</span></div><div class="bar"><i style="width:${n/B.LIST.length*100}%"></i></div><div class="row" style="margin-top:0"><button class="b" id="copy">Raporu kopyala</button>${Object.keys(CHK()).length?'<button class="b" id="wipe">İşaretleri temizle</button>':''}</div><div id="rep"></div>`;
+    if(!sel)h+=lists(p=>{const k=CHK()[p.id];return k&&k.ok===1?'<span class="good">Doğru</span>':k&&k.ok===0?'<span class="bad">Yanlış</span>':p.sup?'<span class="bad">Önce buna bak</span>':'<span>Bekliyor</span>'})+FOOT()}
+  el.innerHTML=h;$('#ask').innerHTML=ask;$('#ask').className=Q&&Q.cur&&Q.done?(Q.done.ok?'y':'n'):''}
+const step=n=>{const i=B.LIST.indexOf(sel);pick(B.LIST[(i+n+B.LIST.length)%B.LIST.length])};
+const report=()=>[B.ad+' kontrol raporu',...B.LIST.map(p=>{const c=CHK()[p.id]||{};return`${p.la} (${p.id}): ${c.ok===1?'yeri doğru':c.ok===0?'YERİ YANLIŞ'+(c.p?', yeni yer ['+c.p.join(', ')+']':''):'bakılmadı'}${c.note?' | not: '+c.note.replace(/\s+/g,' '):''}`})].join('\n');
+$('#panel').addEventListener('click',async e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+  if(d.id)return pick(B.byId[d.id]);if(d.aci){const c=KART.find(k=>k.id===d.aci),t=B.byId[c.terim];if(c.ayir&&sel===t){ayirK=t;paint();fly(c.yon,parcaOrta(t),Math.max(ctl.minDistance,B.R*.62));return}ayirK=null;paint();if(t&&t.r<B.R*.5&&!t.pc)fly(c.yon,spot(t),Math.min(fitD(),Math.max(300*B.k,t.r*9)));else if(t&&t.pc&&t.pc.size===1)fly(c.yon,spot(t),fitD()*.5);else viewAll(c.yon);return}if(d.go){S.mode='learn';save();return pick(B.byId[d.go])}
+  if(d.o){const o=B.byId[d.o];return finish(o===Q.cur,{o:d.o,karis:o===Q.cur?null:o})}
+  const c=()=>CHK()[sel.id]||(CHK()[sel.id]={});
+  ({prev:()=>step(-1),nxt:()=>step(1),all:()=>{pick(null);viewAll(B.VIEWS[0][1])},next:()=>next(),fresh:()=>start(),sinav:()=>{S.sinav=!S.sinav;save();render()},eksor:()=>{S.ekSor=!S.ekSor;save();render()},kemikgit:()=>{$('#kemik').value=d.git;$('#kemik').onchange()},skip:()=>{finish(false);look(Q.cur)},
+    typed:()=>{S.typed=!S.typed;save();render();$('#ans')?.focus()},
+    yes:()=>{c().ok=1;delete c().p;moving=false;save();paint();render()},no:()=>{c().ok=0;moving=!B.eklem;save();paint();render()},undo:()=>{delete c().p;save();paint();render()},unmark:()=>{delete c().ok;delete c().p;if(!c().note)delete CHK()[sel.id];moving=false;save();paint();render()},
+    wipe:()=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Emin misin? Hepsini sil';setTimeout(()=>{if(b.isConnected){delete b.dataset.sure;b.textContent='İşaretleri temizle'}},5000);return}S.chk[B.id]={};moving=false;save();paint();render()},cn:()=>step(1),cb:()=>{pick(null);viewAll(B.VIEWS[0][1])},
+    copy:async()=>{const t=report();try{await navigator.clipboard.writeText(t);b.textContent='Kopyalandı'}catch(x){$('#rep').innerHTML='<p class="small">Metni seçip kopyala:</p><textarea rows="8" readonly></textarea>';$('#rep textarea').value=t;$('#rep textarea').select()}}}[b.id]||(()=>{}))()});
+$('#panel').addEventListener('submit',e=>{e.preventDefault();answerType()});
+$('#panel').addEventListener('input',e=>{if(e.target.id==='note'){(CHK()[sel.id]||(CHK()[sel.id]={})).note=e.target.value;save()}});
+function go(m){ayirK=null;$('#kose').hidden=true;buyut(null);S.mode=m;save();sel=null;esY=null;moving=false;Q=null;if(!B)return;if(m==='name'||m==='find')start();else{paint();render();viewAll(B.VIEWS[0][1])}}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)go(b.dataset.m)};
+$('#dots').onclick=()=>{noktalar=!noktalar;if(!noktalar)sel=esY=null;paint();render()};
+$('#names').onclick=()=>{names=!names;paint()};
+$('#views').onclick=e=>{const b=e.target.closest('button');if(b&&B)viewAll(B.VIEWS[b.dataset.i][1])};
+
+let enCok=2;                                       // piksel oranı sınırı
+const boyut=()=>{const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(enCok,devicePixelRatio||1);if(!gl||!w)return;gl.setPixelRatio(d);gl.setSize(w,h,false);dm.uniforms.d.value=d;cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true},size=new ResizeObserver(boyut);
+const fail=e=>{$('#wait').hidden=false;$('#wait').textContent='Yüklenemedi: '+(e.message||e)};
+async function boot(){
+  try{LISTE=(await getir('liste.json')).kemikler}catch(e){LISTE=[{id:'os-coxae',ad:'Os coxae',taraf:'sağ',hazir:true}]}
+  try{const e=await getir('liste.json','','eklemler/');KEMIKAD=e.kemikAd||{};LISTE.push(...e.eklemler.map(m=>({...m,eklem:true})))}catch(e){}      // eklem listesi yoksa sayfa yalnız kemiklerle açılır
+  for(const y of['kemikler/','../kemikler/'])try{const r=await fetch(y+'kelimeler/kelimeler.json');if(r.ok){KART=(await r.json()).kartlar;KART.yol=y;break}}catch(e){}
+  const k=$('#kemik');const sec=L=>L.map(m=>`<option value="${esc(m.id)}" ${m.hazir?'':'disabled'}>${esc(m.ad)}${m.hazir?'':' (yakında)'}</option>`).join(''),grup=(ad,L)=>L.length?`<optgroup label="${ad}">${sec(L)}</optgroup>`:'',kem=LISTE.filter(m=>!m.eklem),ek=LISTE.filter(m=>m.eklem);
+  k.innerHTML=grup('Kemikler',kem.filter(m=>!m.ek))+grup('Listede olmayanlar',kem.filter(m=>m.ek))+grup('Eklemler',ek.filter(m=>!m.ek))+grup('Listede olmayan eklemler',ek.filter(m=>m.ek));
+  k.onchange=()=>{const no=yuk+1;loadBone(k.value).catch(e=>no===yuk&&fail(e))};
+  const first=(LISTE.find(m=>m.hazir&&m.id===S.bone)||LISTE.find(m=>m.hazir)).id;k.value=first;
+  size.observe(stage);requestAnimationFrame(tick);await loadBone(first);window.HAZIR=true}
+if(gl){gl.outputEncoding=THREE.sRGBEncoding;boot().catch(fail)}
+window.__atlas={SOR,gorunur,vurulan(x,y){const d=new THREE.Vector3(x/stage.clientWidth*2-1,1-y/stage.clientHeight*2,.5).unproject(cam).sub(cam.position).normalize();return hit(cam.position,d)<1e8?B.par?.[gidx[vurT]]:-1},get B(){return B},get mesh(){return mesh},get asil(){return pos},get Q(){return Q},S,SES,SR,CF,secenek,go,pick,tap,look,whatIs,regD,esYeri,loadBone,paint,ekran:toScreen,sees,dlk(x,y){const d=new THREE.Vector3(x/stage.clientWidth*2-1,1-y/stage.clientHeight*2,.5).unproject(cam).sub(cam.position).normalize();return delikte(cam.position,d,hit(cam.position,d)).length},yuzeyde(p){const t=ucgen(p),v=new THREE.Vector3();new THREE.Triangle(...[0,1,2].map(j=>new THREE.Vector3().fromArray(pos,idx[t+j]*3))).closestPointToPoint(p,v);return v},kamera(d,u){const v=V3(d).normalize().multiplyScalar(u?B.R*u:fitD()).add(V3(B.C));cam.position.copy(v);ctl.target.copy(V3(B.C));ctl.update();cam.updateMatrixWorld();dirty=true},get esY(){return esY},get busy(){return!!anim||dirty||stage.classList.contains('moving')}};
+}
+</script>
+</body>
+</html>
