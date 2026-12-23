@@ -7,7 +7,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;0,800;1,500&display=swap">
 <style>
-:root{color-scheme:light dark;--stage:light-dark(#0e5661,#08343c);--stage2:light-dark(#0a454e,#062830);--on:#f6f1e4;--bg:light-dark(#ffffff,#0b1a1d);--ink:light-dark(#14292d,#eaf1ef);--mut:light-dark(#4d666b,#9db4b6);--line:light-dark(#d5e0e1,#21393e);--soft:light-dark(#eaf2f2,#13292e);--pin:#ff5540;--pinink:light-dark(#b92a17,#ff8c7b);--ok:light-dark(#0c7350,#5fd0a5)}
+:root{color-scheme:light dark;--stage:light-dark(#0e5661,#08343c);--stage2:light-dark(#0a454e,#062830);--stage3:light-dark(#14616d,#0b3d46);--on:#f6f1e4;--bg:light-dark(#ffffff,#0b1a1d);--ink:light-dark(#14292d,#eaf1ef);--mut:light-dark(#4d666b,#9db4b6);--line:light-dark(#d5e0e1,#21393e);--soft:light-dark(#eaf2f2,#13292e);--pin:#ff5540;--pinink:light-dark(#b92a17,#ff8c7b);--ok:light-dark(#0c7350,#5fd0a5)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
@@ -30,13 +30,13 @@ nav button[aria-selected=true]{opacity:1;font-weight:800;border-bottom-color:var
 @media(max-width:600px){h1{display:none}nav button{padding:0 4px}header{padding:0 8px}#kemik{width:100%;margin:8px 0 0}}
 main{display:grid;grid-template-columns:minmax(0,1fr) 390px;min-height:0}
 #stage{display:grid;grid-template-rows:auto minmax(0,1fr) auto auto;background:var(--stage);overflow:hidden;color:var(--on)}
-#view{position:relative;overflow:hidden;grid-row:2}
+#view{position:relative;overflow:hidden;grid-row:2;background:radial-gradient(ellipse 75% 70% at 50% 46%,var(--stage3),var(--stage) 75%)}
 #stage canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
 #stage canvas:active{cursor:grabbing}
 #wait{position:absolute;inset:0;display:grid;place-content:center;text-align:center;padding:24px}#wait[hidden]{display:none}
 #lines{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
-#lines line{stroke:var(--on);stroke-opacity:.55}
-#labels button{position:absolute;max-width:190px;padding:3px 8px;border-radius:4px;background:color-mix(in srgb,var(--stage) 84%,transparent);color:var(--on);font-size:15px;line-height:1.15;font-style:italic;font-weight:500}
+#lines line{stroke:var(--on);stroke-opacity:.8}#lines .g{stroke:var(--stage2);stroke-opacity:.6;stroke-width:3}   /* koyu alt çizgi: açık renk kemiğin üstünde de seçilir */
+#labels button{position:absolute;max-width:190px;padding:3px 8px;border-radius:4px;background:color-mix(in srgb,var(--stage) 90%,transparent);color:var(--on);font-size:15px;line-height:1.15;font-style:italic;font-weight:500}
 #labels button:hover{background:var(--stage2)}
 #labels .l{text-align:right}#labels .r{text-align:left}
 #labels .sel{background:var(--pin);color:#2b0703;font-weight:700;font-size:17px;max-width:260px;text-align:left}
@@ -231,6 +231,7 @@ const stage=$('#view'),cv=$('#cv'),scene=new THREE.Scene(),cam=new THREE.Perspec
 let gl;try{gl=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true,preserveDrawingBuffer:true})}catch(e){$('#wait').textContent='Bu cihaz 3D görüntüyü (WebGL) açamadı. Başka bir tarayıcıyla dene.'}
 const NR=32,U={uA:{value:[...Array(NR)].map(()=>new THREE.Vector3)},uN:{value:0},uR:{value:1},uC:{value:lin('#ff4a33')},uP:{value:0}};
 const mat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.62});
+U.uT={value:0};                                      // parlak yüzlerin beyaza doyup düzleşmesini önleyen ton eğrisi ve kenar koyulması (0 kapalı)
 U.uG={value:0};U.uF={value:1};                     // ince kemik dokusu (yalnız puruzsuz kemikte); uF: dokunun sıklığı, küçük kemikte sıklaşır
 U.uS={value:new THREE.Matrix3()};U.uY={value:0};      // yumuşak gölge: yüzey normalini gölge haritasına çevirir; haritanın derinlik/genişlik oranı
 /* yumuşak düşen gölge: engel yakınsa kenar netçe, uzaksa geniş; çok yakın engelin gölgesi silinir (çukurları ince gölge zaten koyultuyor); yüzeyin eğimi hesaba katılır ki geniş örnekleme leke yapmasın */
@@ -250,7 +251,7 @@ mat.onBeforeCompile=s=>{Object.assign(s.uniforms,U);
     .replace('#include <lights_fragment_begin>',THREE.ShaderChunk.lights_fragment_begin.replace(/getShadow\( directionalShadowMap\[ i \], .*?, (directionalLightShadow\.shadowBias), .*?, (vDirectionalShadowCoord\[ i \]) \)/,'yumGolge( directionalShadowMap[ i ], $1, $2 )'));
   s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vP;attribute float boya;varying float vB;attribute vec2 doku;varying vec2 vD;').replace('#include <begin_vertex>','#include <begin_vertex>\nvP=position;vB=boya;vD=doku;');
   s.fragmentShader=s.fragmentShader.replace('#include <common>',`#include <common>
-varying vec3 vP;varying float vB;varying vec2 vD;uniform float uP;uniform vec3 uA[${NR}];uniform int uN;uniform float uR;uniform vec3 uC;uniform float uG;uniform float uF;
+varying vec3 vP;varying float vB;varying vec2 vD;uniform float uP;uniform vec3 uA[${NR}];uniform int uN;uniform float uR;uniform vec3 uC;uniform float uG;uniform float uF;uniform float uT;
 float hs(vec3 p){p=fract(p*.3183+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 float ns(vec3 x){vec3 i=floor(x),f=fract(x);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
 float seg(vec3 p,vec3 a,vec3 b){vec3 d=b-a;return length(p-a-d*clamp(dot(p-a,d)/max(dot(d,d),1e-4),0.,1.));}`)
@@ -265,7 +266,11 @@ diffuseColor.rgb=mix(diffuseColor.rgb,uP>1.5?uC*(.3+.85*dot(diffuseColor.rgb,vec
   .replace('#include <normal_fragment_maps>',`#include <normal_fragment_maps>
 if(uG>0.&&vD.x<.5){vec3 y=vP*uF,sx=dFdx(-vViewPosition),sy=dFdy(-vViewPosition);float w=length(fwidth(y));
 float h=((ns(y*vec3(1.5,.55,1.5))-.5)*.30*(1.-smoothstep(.25,.7,w))+(ns(y*vec3(3.6,1.6,3.6)+5.)-.5)*.10*(1.-smoothstep(.1,.3,w))+(ns(y*.5+9.)-.5)*.5)/uF*.26;
-vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-g);}`)};
+vec3 r1=cross(sy,normal),r2=cross(normal,sx);float dt=dot(sx,r1);vec3 g=sign(dt)*(dFdx(h)*r1+dFdy(h)*r2);normal=normalize(abs(dt)*normal-g);}`)
+  /* üst üste gelen kemik parçaları ayrılsın diye yana dönen yüz hafifçe koyulur; .62'nin üstündeki parlaklık 1'e yavaşça yaklaşır, en parlak yer hafifçe beyazlar */
+  .replace('#include <output_fragment>',`if(uT>0.){float kn=1.-abs(dot(normalize(vNormal),normalize(vViewPosition)));outgoingLight*=1.-uT*.3*kn*kn*kn;
+vec3 o=outgoingLight;float m=max(o.r,max(o.g,o.b));vec3 q=mix(o,.62+.38*(1.-exp((.62-o)/.38)),step(.62,o));outgoingLight=mix(o,mix(m>.62?o*(.62+.38*(1.-exp((.62-m)/.38)))/m:o,q,.6),uT);}
+#include <output_fragment>`)};
 /* saydam kemik: içerideki bağ görünsün; kenarda belirgin, ortada cam gibi */
 const cam_=new THREE.MeshStandardMaterial({color:lin('#dfeae6'),roughness:.5,transparent:true,depthWrite:false});
 cam_.onBeforeCompile=s=>{s.fragmentShader=s.fragmentShader.replace('#include <output_fragment>','#include <output_fragment>\ngl_FragColor.a=mix(.07,.62,pow(1.-abs(dot(normalize(normal),normalize(vViewPosition))),2.));')};
@@ -279,8 +284,8 @@ key.position.set(-1.1,1,.62);rim.position.set(1,.2,-.6);on1.position.set(0,.15,1
 if(gl){gl.localClippingEnabled=true;gl.shadowMap.enabled=true;gl.shadowMap.type=THREE.PCFSoftShadowMap}
 key.shadow.mapSize.set(2048,2048);
 /* puruzsuz kemikte yumuşak dolgu + gerçek gölge; diğerlerinde eski ışık aynen kalır */
-function isik(iyi,R,uf){const a=R*1.05,c=key.shadow.camera;key.castShadow=iyi;U.uG.value=iyi?.09:0;U.uF.value=uf||Math.min(3,Math.sqrt(240/R));mat.roughness=iyi?.5:.62;
-  hemi.intensity=iyi?.4:.44;hemi.groundColor.set(iyi?0x4d5a55:0x2c5a63);key.intensity=iyi?1.14:1.12;on1.intensity=iyi?.3:0;rim.intensity=iyi?.75:.35;
+function isik(iyi,R,uf){const a=R*1.05,c=key.shadow.camera;key.castShadow=iyi;U.uG.value=iyi?.09:0;U.uF.value=uf||Math.min(3,Math.sqrt(240/R));mat.roughness=iyi?.5:.62;U.uT.value=iyi?1:0;
+  hemi.intensity=iyi?.3:.44;hemi.groundColor.set(iyi?0x575a50:0x2c5a63);key.intensity=iyi?1.36:1.12;on1.intensity=iyi?.15:0;rim.intensity=iyi?.6:.35;rim.color.set(iyi?0xbcdcdc:0x9fd8e0);
   key.position.set(-1.1,1,.62);key.target.position.set(0,0,0);
   if(iyi){Object.assign(c,{left:-a,right:a,top:a,bottom:-a,near:1,far:R*4});c.updateProjectionMatrix();key.shadow.bias=-.0006;key.shadow.normalBias=R*.004;U.uY.value=(R*4-1)/(2*a)}}
 /* gölge kamerası kemiği izlesin: ışık kameraya bağlı, yönü sabit, hedefi kemiğin merkezi */
@@ -437,7 +442,7 @@ function tick(now){requestAnimationFrame(tick);if(!B)return;
   if(anim){const k=Math.min(1,(now-anim.s)/anim.n),e=k<.5?4*k*k*k:1-Math.pow(2-2*k,3)/2,m=(x,y)=>x+(y-x)*Math.max(0,e);
     ctl.target.copy(anim.f).lerp(anim.t,Math.max(0,e));cam.position.setFromSpherical(new THREE.Spherical(m(anim.a.radius,anim.dist),m(anim.a.phi,anim.b.phi),anim.a.theta+anim.dt*Math.max(0,e))).add(ctl.target);
     cam.lookAt(ctl.target);dirty=true;if(k>=1){anim=null;ctl.update()}}else ctl.update();
-  if(dirty&&gl){dirty=false;golgeYer();gl.render(scene,cam);stage.classList.add('moving');clearTimeout(timer);timer=setTimeout(layout,110)}}
+  if(dirty&&gl){dirty=false;kareHiz(performance.now());if(hizO<.99&&!dusuk&&stage.classList.contains('moving'))oranYaz(true);golgeYer();gl.render(scene,cam);stage.classList.add('moving');clearTimeout(timer);timer=setTimeout(()=>{if(dusuk){oranYaz(false);gl.render(scene,cam)}layout()},Math.max(110,Math.min(400,kareMs*2.5)))}}
 
 /* ---------- kemik yükleme ---------- */
 let LISTE=[],yuk=0;
@@ -469,7 +474,7 @@ async function loadBone(id){const no=++yuk;                    // yükleme süre
   gor.setAttribute('boya',new THREE.BufferAttribute(new Float32Array(ao.length).fill(1),1));
   temizle();mesh=new THREE.Mesh(gor,mat);mesh.castShadow=mesh.receiveShadow=!!ince;
   golgeBagla();scene.add(mesh);kesY=null;mat.clippingPlanes=null;if(m.kesit){kesikM=new THREE.Mesh(gor,kesikMat);kesikM.visible=false;scene.add(kesikM)}
-  const R=sz.length()/2,k=R/240;isik(!!ince,R);enCok=ince?3:2;boyut();                     // k: femura göre ölçek (demo sabitleri femur içindi)
+  const R=sz.length()/2,k=R/240;isik(!!ince,R);enCok=ince?3:2;hizO=1;boyut();                     // k: femura göre ölçek (demo sabitleri femur içindi)
   const {on,med}=yonu3(m);
   /* noktanın bakış yönü: 6 mm çevresindeki yüzey normali + eksenden dışarı */
   const nrm=pt=>{const n=new THREE.Vector3();let say=0,en=1e18,ei=0;for(let i=0;i<pos.length/3;i++){const dx=pos[i*3]-pt[0],dy=pos[i*3+1]-pt[1],dz=pos[i*3+2]-pt[2],d=dx*dx+dy*dy+dz*dz;if(d<36*k*k){n.x+=nor[i*3];n.y+=nor[i*3+1];n.z+=nor[i*3+2];say++}if(d<en){en=d;ei=i}}
@@ -529,7 +534,7 @@ async function eklemYukle(m,no){B=null;sel=null;Q=null;moving=false;esY=null;bek
   const geo=new THREE.BufferGeometry(),ek=(ad,a,n)=>geo.setAttribute(ad,new THREE.BufferAttribute(a,n));ek('position',pos,3);ek('normal',nor,3);ek('color',col,3);ek('doku',doku,2);ek('boya',new Float32Array(np).fill(1),1);geo.setIndex(new THREE.BufferAttribute(idx,1));gidx=idx;
   temizle();mesh=new THREE.Mesh(geo,mat);mesh.castShadow=mesh.receiveShadow=true;mesh.frustumCulled=false;golgeBagla();scene.add(mesh);
   const hg=new THREE.BufferGeometry();hg.setAttribute('position',geo.attributes.position);hg.setAttribute('normal',geo.attributes.normal);hayal=new THREE.Mesh(hg,cam_);hayal.frustumCulled=false;hayal.visible=false;hayal.renderOrder=1;scene.add(hayal);
-  const C=X.odak.c,R=X.odak.r*1.35,k=R/240,Rg=R*1.7,{on,med}=yonu3(m);isik(true,Rg,1.35);enCok=3;boyut();
+  const C=X.odak.c,R=X.odak.r*1.35,k=R/240,Rg=R*1.7,{on,med}=yonu3(m);isik(true,Rg,1.35);enCok=3;hizO=1;boyut();
   const bol=[...new Set(tl.map(t=>t.bolum))].sort((a,b)=>/^Ek bilgi/.test(a)-/^Ek bilgi/.test(b));
   const LIST=tl.map(t=>{const g=X.terim[t.id],pc=pcs(t),bos=!pc.size||!g,w=(t.parca||[]).map(a=>adNo[a]).filter(i=>i!==undefined),kt=new THREE.Box3,v=new THREE.Vector3;
     for(const i of pc)for(let j=D[i].o;j<D[i].o+D[i].n;j+=3)kt.expandByPoint(v.fromArray(pos,j*3));
@@ -604,7 +609,9 @@ function layout(){if(!B)return;const box=$('#labels'),svg=$('#lines'),W=stage.cl
   const sm=!quiz&&!h&&S.mode==='learn'?simgeler():{};
   box.innerHTML=it.map(e=>{const c=sm[e.p.id];return`<button data-id="${esc(e.p.id)}" tabindex="-1"${c?' class="kr"':''}>${c?`<img src="${RES(c.resim)}" alt="${esc(c.tr)}">`:''}<span>${esc(e.p.la)}${e.p.yak?' (yaklaşık)':''}</span></button>`}).join('');
   const el=[...box.children];it.forEach((e,i)=>{e.el=el[i]});let out='';
-  const put=(e,x,y,lx)=>{e.el.style.left=x+'px';e.el.style.top=y+'px';out+=`<line x1="${lx}" y1="${y+e.h/2}" x2="${e.x}" y2="${e.y}"/>`};
+  /* çizgi noktanın kenarında biter, üstünü çizmez */
+  const ciz=(x,y,e,r)=>{const u=x-e.x,v=y-e.y,n=Math.hypot(u,v),k=n>r?r/n:1;return`<line x1="${x}" y1="${y}" x2="${e.x+u*k}" y2="${e.y+v*k}"/>`};
+  const put=(e,x,y,lx)=>{e.el.style.left=x+'px';e.el.style.top=y+'px';out+=ciz(lx,y+e.h/2,e,h?10:6.5)};
   if(h&&it[0]){const e=it[0];e.el.className='sel';e.w=e.el.offsetWidth;e.h=e.el.offsetHeight;const x=Math.max(8,Math.min(W-e.w-8,e.x+34)),top=8;let y=e.y-64;if(y<top)y=e.y+38;put(e,x,y,Math.max(x,Math.min(x+e.w,e.x)))}
   else if(it.length&&yatay()){   /* yatay uzun kemik (clavicula): etiketler yana sığmaz, üstte ve altta ikişer sıra */
     const ys=it.map(e=>e.y),ust=Math.min(...ys)-26,alt=Math.max(...ys)+26;it.sort((a,b)=>a.x-b.x);it.forEach(e=>{e.w=e.el.offsetWidth;e.h=e.el.offsetHeight});
@@ -612,15 +619,21 @@ function layout(){if(!B)return;const box=$('#labels'),svg=$('#lines'),W=stage.cl
       let y=s?Math.min(alt,H-6-top):Math.max(ust,40+top);   // iki sıra da sahnede kalsın
       for(const t of[0,1]){const r=g.filter((e,i)=>i%2===t);if(!r.length)continue;const h=Math.max(...r.map(e=>e.h));
         let x=6;r.forEach(e=>{e.t=Math.max(x,e.x-e.w/2);x=e.t+e.w+6});let b=W-6;[...r].reverse().forEach(e=>{e.t=Math.max(6,Math.min(e.t,b-e.w));b=e.t-6});
-        r.forEach(e=>{const Y=s?y:y-e.h;e.el.style.left=e.t+'px';e.el.style.top=Y+'px';out+=`<line x1="${Math.max(e.t+8,Math.min(e.t+e.w-8,e.x))}" y1="${s?Y:Y+e.h}" x2="${e.x}" y2="${e.y}"/>`});y+=(s?1:-1)*(h+10)}}}
+        r.forEach(e=>{const Y=s?y:y-e.h;e.el.style.left=e.t+'px';e.el.style.top=Y+'px';out+=ciz(Math.max(e.t+8,Math.min(e.t+e.w-8,e.x)),s?Y:Y+e.h,e,6.5)});y+=(s?1:-1)*(h+10)}}}
   else if(it.length){const c=[...Array(9)].map((_,i)=>toScreen([B.C[0],B.C[1]+(i-4)/8*B.sz.y,B.C[2]]).x),mid=c.reduce((a,b)=>a+b)/9,xs=it.map(e=>e.x),lo=Math.min(...xs),hi=Math.max(...xs);
     for(const s of[-1,1]){let g=it.filter(e=>s<0?e.x<mid:e.x>=mid).sort((a,b)=>a.y-b.y);g.forEach(e=>{e.el.className=(s<0?'l':'r')+(sm[e.p.id]?' kr':'');e.w=e.el.offsetWidth;e.h=e.el.offsetHeight});
       /* sığmayan etiketler: eşit aralıkla seyrelt (hepsi listede ve dokununca görünür) */
       const cap=Math.max(3,Math.floor((H-52)/((g.reduce((a,e)=>a+e.h,0)/Math.max(1,g.length))+5)));
       if(g.length>cap){const keep=new Set([...Array(cap).keys()].map(i=>Math.round(i*(g.length-1)/(cap-1))));g=g.filter((e,i)=>{if(keep.has(i))return true;e.el.remove();return false})}
-      let y=46;g.forEach(e=>{e.t=Math.max(y,e.y-e.h/2);y=e.t+e.h+5});let b=H-6;[...g].reverse().forEach(e=>{e.t=Math.min(e.t,b-e.h);b=e.t-5});
-      g.forEach(e=>{const gap=W>620?58:22;if(s<0){const x=Math.max(6,lo-gap-e.w);put(e,x,e.t,x+e.w)}else{const x=Math.min(W-e.w-6,hi+gap);put(e,x,e.t,x)}})}}
-  svg.innerHTML=out;koseKoy();stage.classList.remove('moving')}
+      /* kalanlar ortalamadan uzunsa yine taşar: üstteki düğmelere binmesin diye ortadan bir bir eksilt */
+      while(g.length>3&&g.reduce((a,e)=>a+e.h+5,0)>H-47)g.splice(g.length>>1,1)[0].el.remove();
+      const gap=W>620?58:22,diz=()=>{let y=46;g.forEach(e=>{e.t=Math.max(y,e.y-e.h/2);y=e.t+e.h+5});let b=H-6;[...g].reverse().forEach(e=>{e.t=Math.min(e.t,b-e.h);b=e.t-5})};
+      g.forEach(e=>{e.sx=s<0?Math.max(6,lo-gap-e.w):Math.min(W-e.w-6,hi+gap);e.kx=s<0?e.sx+e.w:e.sx});diz();
+      /* çizgileri kesişen iki etiket yer değiştirir */
+      const yan=(a,b,c)=>(b.x-a.x)*(c.y-a.y)-(b.y-a.y)*(c.x-a.x),kesisir=(e,f)=>{const a={x:e.kx,y:e.t+e.h/2},b={x:f.kx,y:f.t+f.h/2};return yan(a,e,b)*yan(a,e,f)<0&&yan(b,f,a)*yan(b,f,e)<0};
+      for(let n=0,d=true;d&&n<30;n++){d=false;for(let i=0;i<g.length&&!d;i++)for(let j=i+1;j<g.length&&!d;j++)if(kesisir(g[i],g[j])){[g[i],g[j]]=[g[j],g[i]];d=true;diz()}}
+      g.forEach(e=>put(e,e.sx,e.t,e.kx))}}
+  svg.innerHTML=out.replace(/<line /g,'<line class="g" ')+out;koseKoy();stage.classList.remove('moving')}
 $('#labels').onclick=e=>{const b=e.target.closest('button');if(b&&(S.mode==='learn'||S.mode==='check'))pick(B.byId[b.dataset.id])};
 
 /* ---------- dokunma ---------- */
@@ -780,7 +793,13 @@ $('#names').onclick=()=>{names=!names;paint()};
 $('#views').onclick=e=>{const b=e.target.closest('button');if(b&&B)viewAll(B.VIEWS[b.dataset.i][1])};
 
 let enCok=2;                                       // piksel oranı sınırı
-const boyut=()=>{const w=stage.clientWidth,h=stage.clientHeight,d=Math.min(enCok,devicePixelRatio||1);if(!gl||!w)return;gl.setPixelRatio(d);gl.setSize(w,h,false);dm.uniforms.d.value=d;cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true},size=new ResizeObserver(boyut);
+/* yavaş telefonda akıcılık: çevirirken kareler gecikiyorsa çözünürlük kademeyle düşer (en az 1), durunca tam çözünürlükte yeniden çizilir */
+let hizO=1,dusuk=false,sonK=0,kareler=[],kareMs=16;
+const oranK=()=>Math.min(enCok,devicePixelRatio||1);
+function kareHiz(t){const d=t-sonK;sonK=t;if(d>700||!stage.classList.contains('moving')){kareler=[];return}kareler.push(d);if(kareler.length<7)return;
+  kareMs=kareler.sort((a,b)=>a-b)[3];kareler=[];if(kareMs>30&&oranK()*hizO>1){hizO=Math.max(1/oranK(),hizO*Math.max(.6,Math.sqrt(20/kareMs)));if(dusuk)oranYaz(true)}}   // ortanca: tek takılma çözünürlüğü düşürmez
+function oranYaz(az){dusuk=az&&hizO<.99;const d=oranK()*(dusuk?hizO:1);gl.setPixelRatio(d);gl.setSize(stage.clientWidth,stage.clientHeight,false);dm.uniforms.d.value=d}
+const boyut=()=>{const w=stage.clientWidth,h=stage.clientHeight,d=oranK();dusuk=false;if(!gl||!w)return;gl.setPixelRatio(d);gl.setSize(w,h,false);dm.uniforms.d.value=d;cam.aspect=w/h;cam.updateProjectionMatrix();dirty=true},size=new ResizeObserver(boyut);
 const fail=e=>{$('#wait').hidden=false;$('#wait').textContent='Yüklenemedi: '+(e.message||e)};
 async function boot(){
   try{LISTE=(await getir('liste.json')).kemikler}catch(e){LISTE=[{id:'os-coxae',ad:'Os coxae',taraf:'sağ',hazir:true}]}
